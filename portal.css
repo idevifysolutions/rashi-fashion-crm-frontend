@@ -1,0 +1,44 @@
+body:has(.portal){padding:0;background:#fff8f8}
+.portal{display:grid;grid-template-columns:5fr 7fr;min-height:100dvh;color:#201a1b;background:#fff8f8;font:400 13px/20px Inter, sans-serif}
+.portal aside{display:flex;flex-direction:column;padding:min(3.75vw,64px);background:#4a192c;min-width:0;align-items:flex-start}
+.rf-mark{width:270px;max-width:100%}.rf-intro{width:100%;max-width:510px;margin:32px 0 40px}.rf-address{margin-top:auto;width:100%;max-width:510px}
+.portal section{display:grid;place-items:center;padding:32px 6%;min-width:0}
+.access{width:min(100%,576px);min-width:0}
+.access h1 img,.rf-contact{width:100%}.rf-contact{margin-top:24px}
+.authbox{margin-top:20px;border-radius:12px;background:white;border:1px solid #d5c2c6;padding:32px}
+.auth-switch{display:flex;height:50px;background:#f7ebec;border:1px solid #d5c2c6;border-radius:8px;padding:4px;margin-bottom:24px}
+.auth-switch button{flex:1;border-radius:4px;color:#514448;font-weight:600}
+.auth-switch button[aria-pressed=true],.portal .submit,.locked button{background:#300417;color:white}
+.portal form{display:flex;flex-direction:column;gap:16px}
+.portal label,.passline{display:block;font-weight:600;font-size:14px}
+.portal .passline,.stay{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.passline button,.stay>span{font-size:12px;color:#300417;font-weight:600}
+.passline button:hover{text-decoration:underline}
+.portal input:not([type=checkbox]){display:block;width:100%;border:1px solid #d5c2c6;border-radius:8px;height:38px;margin-top:4px;font:400 13px Inter,sans-serif}
+.portal input:focus{border-color:#4a192c;--tw-ring-color:#d4af5a}
+.control{position:relative}.control input{padding:0 40px}
+.portal .material-symbols-outlined{font-size:16px;vertical-align:middle}
+.control>span,.reveal{position:absolute;left:16px;top:11px;color:#514448}
+.control .reveal{left:auto;right:8px;top:2px;width:32px;height:34px}
+.stay{height:28px}.stay label{display:flex;align-items:center;gap:8px;font-size:13px;color:#514448;font-weight:400}
+.stay input{height:18px;width:18px;border-radius:4px;color:#300417}.stay>span{color:#195526}
+.portal .submit,.locked button{border-radius:8px;min-height:48px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px}
+.portal button:hover{filter:brightness(1.25)}.portal [role=alert]{color:#a81828}
+.locked{display:grid;gap:16px}.locked h2{font-size:17px;font-weight:600}
+@media(max-width:850px){.portal{display:flex;flex-direction:column}.portal aside{padding:18px 6%}.rf-intro,.rf-address{display:none}.portal section{flex:1;padding:28px 5%}.authbox{padding:20px}.portal input:not([type=checkbox]){font-size:16px;height:44px}.control>span{top:14px}.control .reveal{top:5px}.stay{flex-wrap:wrap;height:auto}.stay>span{display:none}.rf-mark{width:220px}.auth-switch button{font-size:12px}}
+
+
+
+/* The supplied vector lettering is cropped per control, so focus, form errors
+   and password visibility still use native layout. */
+@media (min-width:851px) and (forced-colors:none){
+ .signin .lettering{display:block;margin:auto;height:20px;color:transparent;white-space:nowrap;overflow:hidden;background-image:url('./portal-type.svg');background-size:510px 322px;background-repeat:no-repeat}
+ .signin .tab0{width:110px;background-position:-75px -15px}
+ .signin .tab1{width:110px;background-position:-325px -15px}
+ .signin .username{width:220px;margin:0;background-position:0 -74px}
+ .signin .pass{width:90px;background-position:0 -152px}
+ .signin .forgot{width:115px;background-position:-395px -152px}
+ .signin .keep{width:228px;background-position:-25px -234px}
+ .signin .enter{width:210px;background-position:-150px -288px}
+ .signin .enter span{display:none}
+}
