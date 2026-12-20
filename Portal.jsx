@@ -3,7 +3,7 @@ import brand from './brand.svg'
 
 import address from './address.svg'
 
-import footer from './portal-footer.svg'
+import {roles} from './roles'
 import './portal.css'
 
 function Icon({children}){return <span aria-hidden="true" className="material-symbols-outlined">{children}</span>}
@@ -25,7 +25,7 @@ export function Portal({data,open,run}){
  <aside><img className="rf-mark" src={brand} alt="Rashi Fashion · Wholesale Executive Portal"/>
  <div className="rf-intro"><h2 style={{font:"bold clamp(32px,3vw,48px)/1.14 'Playfair Display',Georgia",color:'white'}}>Rashi Fashion<br/><em style={{color:'#e2b857'}}>Store Operations</em></h2>
  <p className="mt-6 text-base text-white">Daily reporting, customer requirements and shop floor assignments across your showrooms.</p>
- <div className="mt-10 flex gap-3 flex-wrap">{['Super Admin','Branch Manager','Cashier'].map(r=><span className="rounded-full border border-accent/60 text-white px-4 py-1.5" key={r}>{r}</span>)}</div>
+ <div className="mt-10 flex gap-3 flex-wrap">{Object.values(roles).map(r=><span className="rounded-full border border-accent/60 text-white px-4 py-1.5" key={r}>{r}</span>)}</div>
  <img src="/rangoli.svg" alt="" className="mt-8 w-48 opacity-50"/></div>
  <img className="rf-address" src={address} alt="Headquarters · Vidarbha Wholesale House, Nagpur"/></aside>
  <section><div className="access">
@@ -45,6 +45,6 @@ export function Portal({data,open,run}){
  <button disabled={busy} className="submit" aria-label="Sign in"><Icon>verified_user</Icon>{busy?'Signing in…':'Sign in'}</button>
  </form>
  </div>
- <img className="rf-contact" src={footer} alt="For owner authorization contact Nagpur Head Office. Rashi Fashion Wholesale © 2026"/>
+ <div className="rf-contact text-sm">Need Superadmin authorization? Contact Nagpur Head Office (+91 9764804422)<p className="mt-2 font-semibold">Rashi Fashion Wholesale © 2026</p></div>
  </div></section></main>
 }

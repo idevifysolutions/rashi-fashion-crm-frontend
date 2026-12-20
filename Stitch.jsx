@@ -5,7 +5,7 @@ function ExtraUnits({branch,units,show,open,data}){
  <button className="text-body-sm text-secondary font-semibold" aria-label={'Add unit to '+branch} onClick={e=>{e.stopPropagation();open('unit',{branch})}}>+ Unit</button></>
 }
 const format=day=>new Date(day).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})
-const roles={superadmin:'Super Admin',admin:'Branch Manager',enduser:'Cashier'}
+import {roles} from './roles'
 const money=n=>'₹'+Number(n).toLocaleString('en-IN',{maximumFractionDigits:2})
 const pct=(n,d)=>d?(100*n/d).toFixed(1)+'%':'—'
 const sum=(rows,k)=>rows.reduce((s,r)=>s+r[k],0)
@@ -119,9 +119,9 @@ export function Shell({user,go,open,exit}){
       </div>
 
       <div hidden={!user} className="flex items-center gap-3">
-        {user?.role==='superadmin'&&<button aria-label="Manage team (MMG)" onClick={()=>open('mmg')} id="openMmgBtn" type="button" className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md bg-accent text-on-accent font-semibold shadow-sm hover:brightness-95 active:scale-[0.99] transition-all duration-state-change">
+        {user?.role==='superadmin'&&<button aria-label="Manage Admins" onClick={()=>open('mmg')} id="openMmgBtn" type="button" className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md bg-accent text-on-accent font-semibold shadow-sm hover:brightness-95 active:scale-[0.99] transition-all duration-state-change">
           <span className="material-symbols-outlined text-[18px]" aria-hidden="true">group</span>
-          <span data-design-text-token="label-lg" className="font-label text-label-lg">Manage Team (MMG)</span>
+          <span data-design-text-token="label-lg" className="font-label text-label-lg">Manage Admins</span>
         </button>}
 
         <div className="relative">
@@ -135,7 +135,7 @@ export function Shell({user,go,open,exit}){
               <p className="font-label text-label-md text-primary">{user?.name}</p>
               <p className="font-body text-body-sm text-on-surface-muted">{roles[user?.role]||'CRM'}</p>
             </div>
-            {user?.role==='superadmin'&&<button className="block px-4 py-2 text-primary text-body-sm" onClick={()=>{toggle(false);go('reports')}}>Report history</button>}{user?.role==='superadmin'&&<button className="block px-4 py-2 text-primary text-body-sm" onClick={()=>{toggle(false);go('gp')}}>GP &amp; Sales</button>} {user.role==='superadmin'&&<button className="block px-4 py-2 text-primary text-body-sm" onClick={()=>{toggle(false);open('profile')}}>Owner profile</button>} {user.role==='admin'&&<button className="block px-4 py-2 text-primary text-body-sm" onClick={()=>{toggle(false);open('password')}}>Password</button>}<button aria-label="Sign out" onClick={()=>{toggle(false);exit()}} type="button" id="logoutBtn" className="w-full flex items-center gap-2 px-4 py-2 text-body-sm text-error hover:bg-error-container/40 transition-colors text-left">
+            {user?.role==='superadmin'&&<button className="block px-4 py-2 text-primary text-body-sm" onClick={()=>{toggle(false);go('reports')}}>Report history</button>}{user?.role==='superadmin'&&<button className="block px-4 py-2 text-primary text-body-sm" onClick={()=>{toggle(false);go('gp')}}>GP &amp; Sales</button>} {user.role==='superadmin'&&<button className="block px-4 py-2 text-primary text-body-sm" onClick={()=>{toggle(false);open('profile')}}>Superadmin profile</button>} {user.role==='admin'&&<button className="block px-4 py-2 text-primary text-body-sm" onClick={()=>{toggle(false);open('password')}}>Password</button>}<button aria-label="Sign out" onClick={()=>{toggle(false);exit()}} type="button" id="logoutBtn" className="w-full flex items-center gap-2 px-4 py-2 text-body-sm text-error hover:bg-error-container/40 transition-colors text-left">
               <span className="material-symbols-outlined text-[18px]">logout</span>
               <span className="font-label text-label-md">Logout</span>
             </button>
@@ -531,7 +531,7 @@ export function Reports({data,initial,go,open}){
         <div className="flex flex-wrap items-center gap-3">
           <div className="relative">
             <span className="material-symbols-outlined text-[18px] text-on-surface-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
-            <input id="tableSearch" value={query} onChange={e=>search(e.target.value)} type="search" placeholder="Unit, branch, bank or manager" aria-label="Search reports" className="pl-9 pr-4 py-2 rounded-md bg-surface border border-outline text-body-sm text-on-surface focus:border-primary focus:ring-2 focus:ring-accent/40 focus:outline-none w-52"/>
+            <input id="tableSearch" value={query} onChange={e=>search(e.target.value)} type="search" placeholder="Unit, branch, bank or Admin" aria-label="Search reports" className="pl-9 pr-4 py-2 rounded-md bg-surface border border-outline text-body-sm text-on-surface focus:border-primary focus:ring-2 focus:ring-accent/40 focus:outline-none w-52"/>
           </div>
           <button type="button" className="toast-trigger inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-primary text-on-primary border border-accent/40 hover:bg-secondary font-label text-label-md transition-colors" aria-label="Export CSV" onClick={csv}>
             <span className="material-symbols-outlined text-[17px]">download</span>
@@ -555,8 +555,8 @@ export function TeamModal({close,children}){
 
       <header className="relative z-10 flex items-start justify-between gap-4 pb-4">
         <div>
-          <h2 id="mmg-title" className="font-headline text-headline-lg text-primary">Manager Management Grid</h2>
-          <p className="font-body text-body-sm text-on-surface-muted mt-1">Provision new branch manager credentials or manage existing showroom access.</p>
+          <h2 id="mmg-title" className="font-headline text-headline-lg text-primary">Manage Admins</h2>
+          <p className="font-body text-body-sm text-on-surface-muted mt-1">Provision new Admin credentials or manage existing showroom access.</p>
         </div>
         <button type="button" id="closeMmgBtn" onClick={close} aria-label="Close modal" className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface-card text-on-surface-muted border border-outline hover:text-primary hover:border-accent transition-colors shrink-0">
           <span className="material-symbols-outlined text-[20px]">close</span>

@@ -1,11 +1,13 @@
 const apiOrigin=(import.meta.env.VITE_API_URL || (import.meta.env.DEV?'http://localhost:4000':'')).replace(/\/+$/,'')
 const apiUrl=apiOrigin+'/api'
+import {DailySheet} from './DailySheet'
+import './ledger.css'
 import {Portal} from './Portal'
 import {browserCredential} from './login'
 import {Shell,Overview,Reports,TeamModal} from './Stitch'
 import React,{useState,useEffect,useRef} from 'react'
 import {createRoot} from 'react-dom/client'
-const roles={superadmin:'Super Admin',admin:'Branch Manager',enduser:'Cashier'}
+import {roles} from './roles'
 const money=n=>'₹'+Number(n).toLocaleString('en-IN',{maximumFractionDigits:2})
 const pct=(n,d)=>d?(100*n/d).toFixed(1)+'%':'—'
 const grade=y=>y>=5?'A':y>=2?'B':'C'
@@ -43,7 +45,9 @@ function showroom(branch,unit){
  return branch==='Nagpur'?(unit==='Rashi Fashion'?'Rashi Nagpur':unit):branch
 }
 function GPReport({data,go}){
+ const [sheet,setSheet]=useState(false)
  const [date,choose]=useState(data.today)
+ if(sheet)return <DailySheet {...{data,showroom,showrooms}} back={()=>setSheet(false)}/>
  const rows=data.reports.filter(r=>r.day===date)
  const group=name=>rows.filter(r=>showroom(r.branch,r.unit)===name)
  const metrics=items=>items.length?[pct(sum(items,'gp'),sum(items,'sales')),money(sum(items,'gp')),money(sum(items,'sales'))]:['—','—','—']
@@ -54,7 +58,7 @@ function GPReport({data,go}){
   return [name,items.length+' / '+expected,...metrics(items)]
  })
  return <div className="workspace relative"><main>
- <Title name="Branch vis Pawan ji GP % /GP amount/NP/To" sub="Gross profit and sales from submitted daily reports"><Button click={()=>go('overview')}>Back to branches</Button></Title>
+ <Title name="Branch vis Pawan ji GP % /GP amount/NP/To" sub="Gross profit and sales from submitted daily reports"><Button style="primary" click={()=>setSheet(true)}>Daily sheet</Button><Button click={()=>go('overview')}>Back to branches</Button></Title>
  <Field name="date" label="Date" type="date" max={data.today} value={date} onChange={e=>choose(e.target.value)}/>
  <Table headers={['Showroom','Reports','GP %','GP amount','Sales amount']} rows={summary} total={['All branch total amount',physical.length+' / '+Object.entries(data.branches).reduce((n,[b,u])=>b==='Online'?n:n+u.length,0),...metrics(physical)]}/>
  <p>Totals include submitted showroom reports only. Online sales are separate. GP % uses total gross profit divided by total sales.</p>
@@ -80,7 +84,7 @@ function Daily({data,run}){
  <Field label="Your Branch" value={showroom(data.u.branch,f.unit||pending[0]||units[0])} key={f.unit||pending[0]||units[0]} type="text" readOnly/><Amount label="Today's Sales (₹)" name="sales"/><Amount label="Gross profit (₹)" name="gp" min={undefined}/>
  <Amount label="Footfall (%)" name="foot" max="100"/><h3 className="sectionTitle">Daily deposit</h3><Amount label="Offline cash (₹)" name="cash" value={0}/>
  <Amount label="UPI (₹)" name="upi" value={0}/><Amount label="Card (₹)" name="card" value={0}/>
- <Select label="Deposit bank" name="bank" list={[['','Cash only'],'Indian Bank','Kotak Bank','Bank of India','SBI','HDFC Bank','ICICI Bank','Axis Bank','Other']}/>
+ <Select label="Bank name" name="bank" list={[['','Select bank or leave for cash only'],'Indian Bank','Kotak Bank','Bank of India','SBI','HDFC Bank','ICICI Bank','Axis Bank','Other']}/>
  <div className="depositTotal"><small>GP {pct(+f.gp,+f.sales)} · Total deposit</small><strong>{money((+f.cash||0)+(+f.upi||0)+(+f.card||0))}</strong></div>
  <h3 className="sectionTitle">Visits &amp; returns</h3><Amount label="Total no. of bills" name="bills" optional step="1"/>
  <Amount label="No. of return customers" name="returns" optional step="1"/>
@@ -114,7 +118,7 @@ function Feedback({rows,open}){
  <Table headers={['Customer','Visit','Outcome','Feedback & notes','Transaction']}
  rows={page.rows.map(v=>[<CustomerCell v={v}/>,<>{v.category}<small>{v.unit} · {indian(v.closed)}</small><small>{v.agent||'Unassigned'}</small></>,
  <><span className={v.status==='Purchased'?'tag':'busy'}>{v.status}</span><small>{v.reason}</small></>,
- <><span>{v.feedback||'—'}</span>{v.notes&&<small>Staff note · {v.notes}</small>}<small>{v.feedbackBy} · {v.feedbackRole==='enduser'?'Cashier':v.feedbackRole==='admin'?'Manager':'Legacy'}</small></>,
+ <><span>{v.feedback||'—'}</span>{v.notes&&<small>Staff note · {v.notes}</small>}<small>{v.feedbackBy} · {roles[v.feedbackRole]||'Legacy'}</small></>,
  v.status==='Purchased'?<>{v.sales!=null&&<small>{money(v.sales)} · GP {money(v.profit)}</small>}<Button click={()=>open('sale',v)}>{v.sales==null?'Record sale':'Edit sale'}</Button></>:'—'])}/></>
 }
 function PeoplePages({data,browse}){
@@ -265,8 +269,8 @@ function VisitList({label,visits,manager,open,team,run,history=false}){
 }
 function AccountForm({owner,data,person,run}){
  const available=Object.keys(data.branches).filter(branch=>branch===person.branch||!data.managedBranches?.includes(branch))
- if(owner&&!available.length)return <p>Every branch has a manager. Edit or remove an existing manager to reassign a branch.</p>
- return <Form label={person.id?'Save changes':owner?'Create manager':'Create cashier'} submit={v=>run(person.id?'edit':'add',{...v,id:person.id})}>
+ if(owner&&!available.length)return <p>Every branch has an Admin. Edit or remove an existing Admin to reassign a branch.</p>
+ return <Form label={person.id?'Save changes':owner?'Create Admin':'Create Enduser'} submit={v=>run(person.id?'edit':'add',{...v,id:person.id})}>
  <Field label="Full name" name="name" value={person.name}/><Phone value={person.phone}/>
  {owner?<Select name="branch" label="Branch" list={available} value={person.branch}/>:<Select name="unit" label="Assigned unit" list={data.branches[data.u.branch]} value={person.unit}/>}
  {!person.id&&<Field name="username" label="Username" pattern="[A-Za-z][A-Za-z0-9._]{2,49}" autoComplete="off"/>}
@@ -275,7 +279,7 @@ function AccountForm({owner,data,person,run}){
 }
 function Directory({data,open,run,owner=false,browse}){
  const [add,set]=useState(data.people.length===0&&owner&&!data.lookup&&!data.after)
- return <>{owner?<nav><Button style={add?'active':''} click={()=>set(true)}>+ Add manager</Button><Button style={add?'':'active'} click={()=>set(false)}>Remove / Manage</Button></nav>:<Title name="Unit cashiers" sub="One unit per account"><Button style="primary" click={()=>open('add')}>+ Add cashier</Button></Title>}
+ return <>{owner?<nav><Button style={add?'active':''} click={()=>set(true)}>+ Add Admin</Button><Button style={add?'':'active'} click={()=>set(false)}>Remove / Manage</Button></nav>:<Title name="Unit Endusers" sub="One unit per account"><Button style="primary" click={()=>open('add')}>+ Add Enduser</Button></Title>}
  {!add&&<PeoplePages data={data} browse={browse}/>}
  {add?<AccountForm owner data={data} person={{}} run={run}/>:<Table headers={['Name',owner?'Branch':'Unit','Phone','Username','Actions']} rows={data.people.map(p=>[p.name,owner?p.branch:p.unit,p.phone,p.login,<div className="actions"><Button click={()=>open('edit',p)}>Edit</Button><Button click={()=>open('otp',p)}>Reset OTP</Button><Button style="danger" click={()=>open('remove',p)}>Remove</Button></div>])}/>}</>
 }
@@ -303,7 +307,7 @@ function Popup({box,close,open,data,run}){
  const {type:t,item:v}=box
  const [left,set]=useState(false)
  const owner=data.u?.role==='superadmin'
- const titles={branch:'New branch',unit:'New unit',photo:'Unit photo',profile:'Owner profile',changePhone:'Change registered mobile',confirmPhone:'Verify mobile',sale:'Record sale',release:'Complete service',salesperson:v.id?'Edit salesperson':'New salesperson',availability:'Availability',removeSalesperson:'Remove salesperson',updated:'Password updated',mmg:'Manager Management Grid',edit:'Edit '+v.name,add:'Add cashier',remove:'Remove '+v.name+'?',credentials:'Credentials ready',otp:'Password reset',reset:'Verify registered phone',password:'Change password',intake:'Customer Visit data',requirement:'Edit requirement',finish:'Customer feedback · '+v.name}
+ const titles={branch:'New branch',unit:'New unit',photo:'Unit photo',profile:'Superadmin profile',changePhone:'Change registered mobile',confirmPhone:'Verify mobile',sale:'Record sale',release:'Complete service',salesperson:v.id?'Edit salesperson':'New salesperson',availability:'Availability',removeSalesperson:'Remove salesperson',updated:'Password updated',mmg:'Manage Admins',edit:'Edit '+v.name,add:'Add Enduser',remove:'Remove '+v.name+'?',credentials:'Credentials ready',otp:'Password reset',reset:'Verify registered phone',password:'Change password',intake:'Customer Visit data',requirement:'Edit requirement',finish:'Customer feedback · '+v.name}
  return <Modal title={titles[t]} close={close} wide={['mmg','intake','requirement'].includes(t)}>
  {t==='branch'&&<Form label="Create branch" submit={values=>run(t,values)}><Field label="Branch name" name="branch" maxLength={60}/><Field label="First unit" name="unit" maxLength={60}/><PhotoField/></Form>}
  {t==='unit'&&<Form label="Create unit" submit={values=>run(t,{...values,branch:v.branch})}><p>{v.branch}</p><Field label="Unit name" name="unit" maxLength={60}/><PhotoField/></Form>}
@@ -339,7 +343,7 @@ function Popup({box,close,open,data,run}){
  <Select label="Requirement" name="category" value={v.category} list={categories}/><Amount optional label="Budget / Investment (₹)" name="budget" value={v.budget??''}/>
  <fieldset className="wide purpose"><legend>Purpose of purchase</legend><div>{['New Shop','Old Shop','Marriage'].map((name,i)=><label key={name}><input type="checkbox" name={'purpose'+i} defaultChecked={v.purposes?.includes(name)}/> {name}</label>)}</div></fieldset>
  <Field label="Special requirement" name="special" optional value={v.special}/>
- <Field label="Salesperson" readOnly value={v.agent||'Manager assigns on live floor'}/>
+ <Field label="Salesperson" readOnly value={v.agent||'Admin assigns on live floor'}/>
  <h3 className="sectionTitle">Location &amp; referral</h3>
  <Field label="Address" name="address" optional value={v.address}/>
  <Field label="City, area or repeat customer" name="area" optional value={v.area}/>
@@ -348,7 +352,7 @@ function Popup({box,close,open,data,run}){
  {t==='finish'&&<Form label="Complete visit" submit={fields=>run(t,{...fields,id:v.id})}><h3 className="sectionTitle">Visit outcome</h3><div className="outcome"><input type="hidden" name="status" value={left?'Left without buying':'Purchased'}/>{['Purchased','Left without buying'].map((label,i)=><button key={label} type="button" aria-pressed={left===!!i} onClick={()=>set(!!i)}>{label}</button>)}</div>{left&&<Field name="reason" label="Exit reason"/>} {!left&&data.u.role==='admin'&&<><Amount label="Sale amount (₹)" name="sales"/><Amount label="Gross profit (₹)" name="profit" min={undefined}/></>}<h3 className="sectionTitle">Feedback</h3><label>Staff notes<textarea name="notes" maxLength={300}/></label><label>Customer feedback<textarea name="feedback" maxLength={300}/></label></Form>}
  </Modal>
 }
-const menus={superadmin:{overview:'Branches',reports:'Report history',mmg:'Manage team (MMG)'},admin:{floor:'Live floor',daily:'Daily report',directory:'Sales staff',cashiers:'Cashiers',requirements:'Requirements',feedback:'Feedback'},enduser:{floor:'Unit desk',requirements:'Requirements'}}
+const menus={superadmin:{overview:'Branches',reports:'Report history',mmg:'Manage Admins'},admin:{floor:'Live floor',daily:'Daily report',directory:'Sales staff',cashiers:'Endusers',requirements:'Requirements',feedback:'Feedback'},enduser:{floor:'Unit desk',requirements:'Requirements'}}
 async function request(action,values={}){
  if(action==='login'&&globalThis.crypto?.subtle){
   const {login,password,remember}=values
