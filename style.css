@@ -235,3 +235,14 @@ body{overflow-x:clip}#app{overflow-x:clip}.workspace .sheet{max-width:100%;overf
  .staffUI .purpose label{min-height:44px}
  .staffUI .dailySheet{padding:16px}
 }
+
+.workspace .roleCaption{display:block;font:700 11px/1.5 Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#804628;margin-bottom:3px}
+.workspace .assign .roleCaption{color:#6b1642}
+.workspace .staffIdentity{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;margin-bottom:9px;color:#40132b}
+.workspace .staffIdentity strong{font-size:19px;overflow-wrap:anywhere}
+.workspace .staffIdentity span{font-size:13px}
+.workspace .assign form{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:12px}
+.workspace .assign form select{flex:1 1 215px;min-width:0;width:100%;height:44px;border:1px solid #d9b7c7;background-color:white;color:#571835;border-radius:9px;padding:0 8px;font-size:14px;cursor:pointer}
+.workspace .assign form .actions{margin:0;padding:0;border:0;flex:1 1 auto}
+.workspace .assign form button{width:100%;overflow-wrap:anywhere}
+.workspace .assign form select{appearance:auto;background-image:none}

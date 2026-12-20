@@ -208,18 +208,23 @@ function Assignment({v,team,run}){
  const free=team.filter(p=>p.unit===v.unit&&!p.busySince)
  const suggestion=v.suggestion
  const pick=free.find(p=>p.id===suggestion?.id)
- const [manual,override]=useState(false)
- if(!pick)return <small>No one is free in this unit yet.</small>
+ const [choice,choose]=useState('')
+ if(!pick)return <small>No salesman is free in this unit yet.</small>
  const {target,expert,wins,longestFree}=suggestion
+ const alternatives=free.filter(p=>p.id!==pick.id)
+ const selected=alternatives.find(p=>p.id===choice)
+ const person=selected||pick
  return <div className="assign">
- <div className="whyPick"><span>{longestFree?'Longest free among matches':'Free'}<Duration since={pick.freeSince}/></span>{expert&&<span>{v.category} specialist</span>}{target===pick.grade&&<span>Budget match</span>}</div>
- <p className="matchReason"><b>{pick.name}</b> · Grade {pick.grade} {target?(target===pick.grade?'fits this budget.':'is the nearest available grade to '+target+'.'):'· No budget specified.'} {expert?'Specialises in '+v.category+'.':'No exact specialist in the best available grade.'} {longestFree?'Free longest among equally suitable staff.':''}</p>
- <details><summary>Suggested · {pick.name} · Grade {pick.grade}</summary><small>{target?'Budget grade '+target:'No budget specified'} · {pick.score}/100{expert?' · Category specialist':''} · {wins} similar purchases</small></details>
- <div className="actions">
- {!manual&&<Form label="Accept suggestion" submit={()=>run('assign',{id:v.id,staff:pick.id})}/>}
- <Button click={()=>override(!manual)}>{manual?'Cancel':'Choose another'}</Button>
- </div>
- {manual&&<div className="actions">{free.map(p=><Form key={p.id} label={'Assign '+p.name+' · '+p.grade} submit={()=>run('assign',{id:v.id,staff:p.id})}/>)}</div>}
+ <span className="roleCaption">{selected?'Selected salesman':'Suggested salesman'}</span>
+ <div className="staffIdentity"><strong>{person.name}</strong><span>Grade {person.grade} · {person.years} yrs</span></div>
+ <div className="whyPick"><span>{!selected&&longestFree?'Longest free among matches':'Free'}<Duration since={person.freeSince}/></span>{!selected&&expert&&<span>{v.category} specialist</span>}{target===person.grade&&<span>Budget match</span>}</div>
+ {!selected&&<details><summary>Why this suggestion?</summary><small>{target?'Budget grade '+target:'No budget specified'} · {pick.score}/100 · {wins} similar purchases. {expert?'Specialises in '+v.category+'.':'No exact specialist in the best available grade.'} {longestFree?'Free longest among equally suitable staff.':''}</small></details>}
+ <Form label={selected?'Assign '+selected.name:'Accept suggestion'} submit={()=>run('assign',{id:v.id,staff:person.id})}>
+ {alternatives.length>0&&<select aria-label={'Choose another salesman for '+v.name} value={selected?.id||''} onChange={e=>choose(e.target.value)}>
+ <option value="">{selected?'Use suggestion · '+pick.name:'Choose another salesman'}</option>
+ {alternatives.map(p=><option key={p.id} value={p.id}>{p.name} · Grade {p.grade} · {p.years} yrs</option>)}
+ </select>}
+ </Form>
  </div>
 }
 function Floor({data,open,run,refresh}){
@@ -245,9 +250,9 @@ function VisitList({label,visits,manager,open,team,run,history=false}){
  const page=useVisitPage(visits,label.toLowerCase())
  return <>{history&&<h2>{label} · {visits.length}</h2>}{page.controls}
  <div className="grid">{!visits.length&&<p>No visits here yet.</p>}{page.rows.map(v=><article key={v.id}>
- <div className="row"><h3>{v.name}</h3><span className="tag">{!history&&<>{v.status==='Waiting'?'Waiting':v.status==='Serving'?'In service':'Feedback due'}{manager?' · ':''}</>}{(manager||history)&&(v.unit||'Legacy')}</span></div>
+ <div className="row"><div><span className="roleCaption">Customer</span><h3>{v.name}</h3></div><span className="tag">{!history&&<>{v.status==='Waiting'?'Waiting':v.status==='Serving'?'In service':'Feedback due'}{manager?' · ':''}</>}{(manager||history)&&(v.unit||'Legacy')}</span></div>
  <p>{v.category} · {v.budget==null?'Budget not specified':money(v.budget)}</p>
- <p>{v.agent||'Waiting for staff'}{!history&&!(manager&&v.status==='Serving')&&<Duration since={v.released||v.assigned||v.created}/>}</p>
+ <p>{v.agent?<><span className="roleCaption">{v.released||history?'Served by salesman':'Assigned salesman'}</span><strong>{v.agent}</strong></>:v.status==='Waiting'?'Waiting for salesman':'No salesman assigned'}{!history&&!(manager&&v.status==='Serving')&&<Duration since={v.released||v.assigned||v.created}/>}</p>
  {manager&&v.status==='Serving'&&<div className="statusBlock occupied"><Duration label="Busy" since={v.assigned||v.created}/></div>}
  {manager&&<ServiceRange visit={v}/>}
  {v.agentInfo&&<small>{team?.find(p=>p.id===v.staff)?.years??v.agentInfo.years} yrs · {v.agentInfo.expertise||'General'}{v.agentInfo.phone?' · '+v.agentInfo.phone:''}</small>}
