@@ -439,7 +439,8 @@ function App(){
  {role!=='superadmin'&&page==='floor'&&<Floor {...props}/>}
  {role!=='superadmin'&&page==='requirements'&&<><Title name="Customer requirements" sub={user.unit||user.branch}><Button style="primary" click={()=>open('intake')}>+ Customer intake</Button></Title><Requirements data={data}/></>}
  {role==='admin'&&page==='feedback'&&<Feedback rows={data.visits} open={open}/>}
-</main></div>} {role==='superadmin'&&page==='overview'&&<Overview open={open} gp={()=>go('gp')} data={data} show={(b,u)=>{go('reports');filter([b,u])}}/>}
+</main></div>} {role==='superadmin'&&page==='overview'&&<Overview sheet={()=>go('sheet')} open={open} gp={()=>go('gp')} data={data} show={(b,u)=>{go('reports');filter([b,u])}}/>}
+ {role==='superadmin'&&page==='sheet'&&<DailySheet data={data} showroom={showroom} showrooms={showrooms} back={()=>go('overview')} direct/>}
  {role==='superadmin'&&page==='gp'&&<GPReport {...props}/>}
  {role==='superadmin'&&page==='reports'&&<Reports open={open} key={reportKey} data={data} initial={initial} go={go}/>}</>}
  {box?.type==='mmg'?<TeamModal {...props} close={close}><Directory owner {...props}/></TeamModal>:box&&<div className={user&&role!=='superadmin'?'workspace staffUI':'workspace'}><Popup key={box.type} {...props} box={box} close={close}/></div>}</>

@@ -28,3 +28,11 @@
  .gpLedger tr{break-inside:avoid}
 }
 .gpLedger{position:relative;z-index:1}
+@media screen and (min-width:1150px){
+ .gpLedger{padding:16px;width:98%}
+ .gpLedger .compact{font-size:clamp(10px,.75vw,14px);width:100%}
+ .gpLedger .compact tr>:is(td,th){padding:10px 3px;min-width:0}
+ .gpLedger .compact tr>:first-child{width:7.4%;white-space:normal}
+ .gpLedger .compact th{line-height:1.3}
+}
+@media screen and (max-width:1149px){.ledgerTools .density{display:none}}

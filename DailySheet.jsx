@@ -9,7 +9,8 @@ const csvCell=value=>{
  return '"'+(/^[=+@-]/.test(s)&&!Number.isFinite(Number(s))?"'":"")+s.replaceAll('"','""')+'"'
 }
 
-export function DailySheet({data,showroom,showrooms,back}){
+export function DailySheet({data,showroom,showrooms,back,direct=false}){
+ const [compact,setCompact]=useState(true)
  const [from,start]=useState(''),[to,end]=useState('')
  const names=new Set(showrooms)
  for(const [branch,units] of Object.entries(data.branches)){
@@ -48,17 +49,18 @@ export function DailySheet({data,showroom,showrooms,back}){
  }
  return <div className="gpLedger">
  <style>{'@page {size: A3 landscape; margin: 10mm}'}</style>
- <div className="ledgerTools"><h1>Daily GP &amp; sales</h1><button onClick={back}>Back to GP &amp; Sales</button></div>
+ <div className="ledgerTools"><h1>Daily GP &amp; sales</h1><button onClick={back}>{direct?'Back to branches':'Back to GP & Sales'}</button></div>
  <p>One row per report date · Amounts in ₹ · Latest submission in IST · Online excluded</p>
  <div className="ledgerTools noPrint">
  <label>From<input type="date" value={from} max={to||data.today} onChange={e=>start(e.target.value)}/></label>
  <label>To<input type="date" value={to} min={from} max={data.today} onChange={e=>end(e.target.value)}/></label>
  <button onClick={()=>{start('');end('')}}>All dates</button>
+ <button className="density" aria-pressed={compact} onClick={()=>setCompact(!compact)}>{compact?'Larger text':'Compact view'}</button>
  <button disabled={!rows.length} onClick={download}>Export CSV</button>
  <button disabled={!rows.length} onClick={()=>window.print()}>Print / Save PDF</button></div>
  {rows.length?<><div className="ledgerScroll" tabIndex={0} role="region" aria-label="Daily showroom totals">
- <table><thead><tr>{headers.map((h,i)=><th scope="col" key={i}>{h}</th>)}</tr></thead>
+ <table className={compact?'compact':''}><thead><tr>{headers.map((h,i)=><th scope="col" key={i}>{h}</th>)}</tr></thead>
  <tbody>{rows.map(row=><tr key={row.at(-1)}>{row.map((v,i)=><td key={i}>{typeof v==='number'?format(v):v}</td>)}</tr>)}</tbody></table></div>
- <p className="noPrint">Scroll sideways for all showrooms and totals. A dash indicates missing data or an undefined margin. Totals include submitted reports only.</p></>:<p>{from&&to&&from>to?'Choose a start date before the end date.':'No showroom reports for these dates.'}</p>}
+ <p className="noPrint">A dash indicates missing data or an undefined margin. Totals include submitted reports only.</p></>:<p>{from&&to&&from>to?'Choose a start date before the end date.':'No showroom reports for these dates.'}</p>}
  </div>
 }

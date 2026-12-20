@@ -146,7 +146,7 @@ export function Shell({user,go,open,exit}){
     <div className="w-full h-2.5 bg-primary border-t border-accent/60 zari-trim" aria-hidden="true"></div>
   </header></>
 }
-export function Overview({data,show,gp,open}){
+export function Overview({data,show,gp,sheet,open}){
 const rows=data.reports.filter(r=>r.day===data.today),all=sum(rows,'sales')
 const totals=Object.fromEntries(Object.keys(data.branches).map(b=>{
  const list=rows.filter(r=>r.branch===b),sales=sum(list,'sales')
@@ -164,9 +164,11 @@ return (  <main id="view-overview" className="relative z-10 max-w-7xl mx-auto px
         <h1 className="font-headline text-display-lg-mobile md:text-display-lg text-primary text-balance">Branch Overview</h1>
         <p className="font-body text-body-md text-on-surface-muted mt-1 text-pretty">Select a showroom branch to explore sales, daily unit reports, and team access.</p>
       </div>
+      <div className="flex flex-wrap items-center gap-2">
+      <button className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-on-primary font-label text-label-lg" onClick={sheet}><span aria-hidden="true" className="material-symbols-outlined text-[18px]">table_chart</span>Daily sheet</button>
       <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-surface-card border border-accent/50 shadow-sm self-start sm:self-auto">
         <span className="material-symbols-outlined text-[18px] text-secondary" aria-hidden="true">calendar_today</span>
-        <button aria-label="GP &amp; Sales" title="GP &amp; Sales" onClick={gp} className="font-label text-label-lg text-primary tabular-nums hover:underline">{format(data.today)}</button>
+        <button aria-label="GP &amp; Sales" title="GP &amp; Sales" onClick={gp} className="font-label text-label-lg text-primary tabular-nums hover:underline">{format(data.today)}</button></div>
       </div>
     </div>
 
