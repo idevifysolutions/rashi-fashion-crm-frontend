@@ -68,6 +68,11 @@ function Daily({data,run}){
  const units=data.branches[data.u.branch],pending=units.filter(x=>!data.submitted.includes(x))
  return <><Title name="Branch Daily Report" sub={data.u.branch+' · End of day · '+data.today}/>
  <p>Pending today · {pending.join(' / ')||'All units submitted'}</p>
+ <details><summary>Today's sales by unit · {data.u.branch}</summary>
+ <Table headers={['Unit','Sales','Gross profit']} rows={units.map(unit=>{
+  const row=data.todaySales?.find(r=>r.unit===unit)
+  return row?[unit,money(row.sales),money(row.gp)]:[unit,'Pending','—']
+ })}/></details>
  {receipt&&<section className="notice">Report submitted · {receipt.unit} · {receipt.day} · GP {pct(+receipt.gp,+receipt.sales)}</section>}
  <article className="dailySheet" onInput={e=>set(Object.fromEntries(new FormData(e.target.form)))}>
  <Form key={seq} label="Submit daily report" submit={async v=>{await run('report',v);inc(n=>n+1);save(v);set({})}}>
@@ -254,9 +259,11 @@ function VisitList({label,visits,manager,open,team,run,history=false}){
  </article>)}</div></>
 }
 function AccountForm({owner,data,person,run}){
+ const available=Object.keys(data.branches).filter(branch=>branch===person.branch||!data.managedBranches?.includes(branch))
+ if(owner&&!available.length)return <p>Every branch has a manager. Edit or remove an existing manager to reassign a branch.</p>
  return <Form label={person.id?'Save changes':owner?'Create manager':'Create cashier'} submit={v=>run(person.id?'edit':'add',{...v,id:person.id})}>
  <Field label="Full name" name="name" value={person.name}/><Phone value={person.phone}/>
- {owner?<Select name="branch" label="Branch" list={Object.keys(data.branches)} value={person.branch}/>:<Select name="unit" label="Assigned unit" list={data.branches[data.u.branch]} value={person.unit}/>}
+ {owner?<Select name="branch" label="Branch" list={available} value={person.branch}/>:<Select name="unit" label="Assigned unit" list={data.branches[data.u.branch]} value={person.unit}/>}
  {!person.id&&<Field name="username" label="Username" pattern="[A-Za-z][A-Za-z0-9._]{2,49}" autoComplete="off"/>}
  <Field type="password" name="password" optional={!!person.id} label={person.id?'New password · 9 characters (leave blank to keep current)':'Set password · exactly 9 characters'} minLength={9} maxLength={9} autoComplete="new-password"/>
  </Form>
