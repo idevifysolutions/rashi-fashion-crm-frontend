@@ -58,8 +58,11 @@ function GPReport({data,go}){
   return [name,items.length+' / '+expected,...metrics(items)]
  })
  return <div className="workspace relative"><main>
- <Title name="Branch vis Pawan ji GP % /GP amount/NP/To" sub="Gross profit and sales from submitted daily reports"><Button style="primary" click={()=>setSheet(true)}>Daily sheet</Button><Button click={()=>go('overview')}>Back to branches</Button></Title>
- <Field name="date" label="Date" type="date" max={data.today} value={date} onChange={e=>choose(e.target.value)}/>
+ <Title name="GP &amp; Sales" sub="Gross profit and sales from submitted daily reports"><Button style="primary" click={()=>setSheet(true)}>Daily sheet</Button><Button click={()=>go('overview')}>Back to branches</Button></Title>
+ <div className="gpHighlights">
+ <Field name="date" label="Report date" type="date" max={data.today} value={date} onChange={e=>choose(e.target.value)}/>
+ {['Gross margin','Gross profit','Showroom sales'].map((label,i)=><div key={label}><small>{label}</small><strong>{metrics(physical)[i]}</strong></div>)}
+ </div>
  <Table headers={['Showroom','Reports','GP %','GP amount','Sales amount']} rows={summary} total={['All branch total amount',physical.length+' / '+Object.entries(data.branches).reduce((n,[b,u])=>b==='Online'?n:n+u.length,0),...metrics(physical)]}/>
  <p>Totals include submitted showroom reports only. Online sales are separate. GP % uses total gross profit divided by total sales.</p>
  {group('Online').length>0&&<Table headers={['Channel','GP %','GP amount','Sales amount']} rows={[['Online',...metrics(group('Online'))]]}/>}
@@ -430,6 +433,10 @@ function App(){
  }
  const props={data,run,open,go,refresh,browse}
  return <>{user&&<Shell user={user} go={go} open={open} exit={exit}/>}
+ {role==='superadmin'&&<nav className="superTabs" aria-label="Superadmin navigation">
+ {[['overview','dashboard','Dashboard'],['reports','history','Report History'],['gp','monitoring','GP & Sales'],['profile','account_circle','Profile']].map(([key,icon,label])=>
+ <button key={key} type="button" aria-current={(page==='sheet'?'gp':page)===key?'page':undefined} onClick={()=>go(key)}><span className="material-symbols-outlined" aria-hidden="true">{icon}</span>{label}</button>)}
+ </nav>}
  {error&&<div className="relative z-20 mx-auto mt-6 max-w-xl p-4 rounded-lg bg-warning-container text-primary" role="alert">{error} <Button click={refresh}>Retry</Button></div>}
  {!data?(error?null:<main className="text-center p-6">Connecting…</main>):!user?<Portal {...props}/>:<>{role!=='superadmin'&&<div className="workspace relative staffUI"><main>
  <nav>{Object.entries(menus[role]).map(([p,name])=><Button key={p} style={page===p?'active':''} click={()=>go(p)}>{name}</Button>)}</nav>
@@ -440,6 +447,11 @@ function App(){
  {role!=='superadmin'&&page==='requirements'&&<><Title name="Customer requirements" sub={user.unit||user.branch}><Button style="primary" click={()=>open('intake')}>+ Customer intake</Button></Title><Requirements data={data}/></>}
  {role==='admin'&&page==='feedback'&&<Feedback rows={data.visits} open={open}/>}
 </main></div>} {role==='superadmin'&&page==='overview'&&<Overview sheet={()=>go('sheet')} open={open} gp={()=>go('gp')} data={data} show={(b,u)=>{go('reports');filter([b,u])}}/>}
+ {role==='superadmin'&&page==='profile'&&<section className="superProfile">
+ <h1>Superadmin profile</h1><p>{user.name} · {user.login}</p>
+ <div><span>Registered mobile<strong>{user.phone||'Not configured'}</strong></span><Button click={()=>open('changePhone')}>Change mobile</Button></div>
+ <div><span>Password<strong>•••••••••</strong></span><Button click={()=>open('password')}>Change password</Button></div>
+ </section>}
  {role==='superadmin'&&page==='sheet'&&<DailySheet data={data} showroom={showroom} showrooms={showrooms} back={()=>go('overview')} direct/>}
  {role==='superadmin'&&page==='gp'&&<GPReport {...props}/>}
  {role==='superadmin'&&page==='reports'&&<Reports open={open} key={reportKey} data={data} initial={initial} go={go}/>}</>}

@@ -131,11 +131,7 @@ export function Shell({user,go,open,exit}){
             <span className="material-symbols-outlined text-[18px] text-accent">expand_more</span>
           </button>
           <div id="profileDropdown" hidden={!menu} className="absolute right-0 mt-2 w-48 rounded-md bg-surface-card border border-outline shadow-lg py-1.5 z-50">
-            <div className="px-4 py-2 border-b border-outline">
-              <p className="font-label text-label-md text-primary">{user?.name}</p>
-              <p className="font-body text-body-sm text-on-surface-muted">{roles[user?.role]||'CRM'}</p>
-            </div>
-            {user?.role==='superadmin'&&<button className="block px-4 py-2 text-primary text-body-sm" onClick={()=>{toggle(false);go('reports')}}>Report history</button>}{user?.role==='superadmin'&&<button className="block px-4 py-2 text-primary text-body-sm" onClick={()=>{toggle(false);go('gp')}}>GP &amp; Sales</button>} {user.role==='superadmin'&&<button className="block px-4 py-2 text-primary text-body-sm" onClick={()=>{toggle(false);open('profile')}}>Superadmin profile</button>} {user.role==='admin'&&<button className="block px-4 py-2 text-primary text-body-sm" onClick={()=>{toggle(false);open('password')}}>Password</button>}<button aria-label="Sign out" onClick={()=>{toggle(false);exit()}} type="button" id="logoutBtn" className="w-full flex items-center gap-2 px-4 py-2 text-body-sm text-error hover:bg-error-container/40 transition-colors text-left">
+{user.role==='admin'&&<button className="block px-4 py-2 text-primary text-body-sm" onClick={()=>{toggle(false);open('password')}}>Password</button>}<button aria-label="Logout" onClick={()=>{toggle(false);exit()}} type="button" id="logoutBtn" className="w-full flex items-center gap-2 px-4 py-2 text-body-sm text-error hover:bg-error-container/40 transition-colors text-left">
               <span className="material-symbols-outlined text-[18px]">logout</span>
               <span className="font-label text-label-md">Logout</span>
             </button>
@@ -168,7 +164,7 @@ return (  <main id="view-overview" className="relative z-10 max-w-7xl mx-auto px
       <button className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-on-primary font-label text-label-lg" onClick={sheet}><span aria-hidden="true" className="material-symbols-outlined text-[18px]">table_chart</span>Daily sheet</button>
       <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-surface-card border border-accent/50 shadow-sm self-start sm:self-auto">
         <span className="material-symbols-outlined text-[18px] text-secondary" aria-hidden="true">calendar_today</span>
-        <button aria-label="GP &amp; Sales" title="GP &amp; Sales" onClick={gp} className="font-label text-label-lg text-primary tabular-nums hover:underline">{format(data.today)}</button></div>
+        <button aria-label="Open today’s summary" title="GP &amp; Sales" onClick={gp} className="font-label text-label-lg text-primary tabular-nums hover:underline">{format(data.today)}</button></div>
       </div>
     </div>
 

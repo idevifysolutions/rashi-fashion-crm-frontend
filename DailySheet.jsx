@@ -49,7 +49,7 @@ export function DailySheet({data,showroom,showrooms,back,direct=false}){
  }
  return <div className="gpLedger">
  <style>{'@page {size: A3 landscape; margin: 10mm}'}</style>
- <div className="ledgerTools"><h1>Daily GP &amp; sales</h1><button onClick={back}>{direct?'Back to branches':'Back to GP & Sales'}</button></div>
+ <div className="ledgerTools"><h1>Daily GP &amp; Sales</h1><button onClick={back}>{direct?'Back to branches':'Back to GP & Sales'}</button></div>
  <p>One row per report date · Amounts in ₹ · Latest submission in IST · Online excluded</p>
  <div className="ledgerTools noPrint">
  <label>From<input type="date" value={from} max={to||data.today} onChange={e=>start(e.target.value)}/></label>
@@ -59,7 +59,8 @@ export function DailySheet({data,showroom,showrooms,back,direct=false}){
  <button disabled={!rows.length} onClick={download}>Export CSV</button>
  <button disabled={!rows.length} onClick={()=>window.print()}>Print / Save PDF</button></div>
  {rows.length?<><div className="ledgerScroll" tabIndex={0} role="region" aria-label="Daily showroom totals">
- <table className={compact?'compact':''}><thead><tr>{headers.map((h,i)=><th scope="col" key={i}>{h}</th>)}</tr></thead>
+ <table className={compact?'compact':''}><thead><tr><th rowSpan={2}>Timestamp<br/>(IST)</th>{[...names].map(name=><th key={name} scope="colgroup" colSpan={3}>{name}</th>)}<th rowSpan={2}>Total sales</th><th rowSpan={2}>Report date</th></tr>
+ <tr>{columns.map(({k},i)=><th scope="col" key={i}>{metrics[k]}</th>)}</tr></thead>
  <tbody>{rows.map(row=><tr key={row.at(-1)}>{row.map((v,i)=><td key={i}>{typeof v==='number'?format(v):v}</td>)}</tr>)}</tbody></table></div>
  <p className="noPrint">A dash indicates missing data or an undefined margin. Totals include submitted reports only.</p></>:<p>{from&&to&&from>to?'Choose a start date before the end date.':'No showroom reports for these dates.'}</p>}
  </div>
