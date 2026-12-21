@@ -324,7 +324,7 @@ export function Shell({ user, go, open, exit }) {
                 className="flex items-center gap-2.5 pl-1.5 pr-3 py-1 rounded-full bg-secondary/80 border border-accent/40 hover:border-accent transition-colors"
               >
                 <div className="w-8 h-8 rounded-full bg-accent text-on-accent flex items-center justify-center font-label text-label-md font-bold">
-                  {user?.name.slice(0, 2).toUpperCase()}
+                  {(user?.name || 'SA').slice(0, 2).toUpperCase()}
                 </div>
                 <span
                   data-design-text-token="label-md"
@@ -640,7 +640,7 @@ export function Overview({ data, show, gp, sheet, open }) {
                   <ExtraUnits
                     data={data}
                     branch="Nagpur"
-                    units={data.branches.Nagpur.slice(3)}
+                    units={(data.branches?.Nagpur ?? []).slice(3)}
                     show={show}
                     open={open}
                   />
@@ -767,7 +767,7 @@ export function Overview({ data, show, gp, sheet, open }) {
                   <ExtraUnits
                     data={data}
                     branch="Seoni"
-                    units={data.branches.Seoni.slice(2)}
+                    units={(data.branches?.Seoni ?? []).slice(2)}
                     show={show}
                     open={open}
                   />
@@ -896,7 +896,7 @@ export function Overview({ data, show, gp, sheet, open }) {
                   <ExtraUnits
                     data={data}
                     branch="Chhindwara"
-                    units={data.branches.Chhindwara.slice(2)}
+                    units={(data.branches?.Chhindwara ?? []).slice(2)}
                     show={show}
                     open={open}
                   />
