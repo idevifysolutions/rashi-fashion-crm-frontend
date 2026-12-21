@@ -19,6 +19,10 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci --include=dev
+      - name: Require the public backend URL
+        if: vars.VPS_DEPLOY_ENABLED == 'true' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: |
+          [[ "$VITE_API_URL" =~ ^https://[A-Za-z0-9.-]+$ ]] || { echo 'Set VITE_API_URL to the backend HTTPS origin'; exit 1; }
       - run: npm run build
       - run: test -s dist/index.html && test -d dist/assets
       - uses: actions/upload-artifact@v4
@@ -26,3 +30,29 @@ jobs:
           name: rashi-frontend
           path: dist/
           if-no-files-found: error
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.VPS_DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    environment: production
+    concurrency:
+      group: production-deploy
+      cancel-in-progress: false
+    env:
+      VPS_HOST: ${{ vars.VPS_HOST }}
+      VPS_USER: ${{ vars.VPS_USER }}
+      VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+      VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: rashi-frontend
+          path: release
+      - name: Configure SSH
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
+      - name: Publish frontend
+        run: rsync -az release/ "$VPS_USER@$VPS_HOST:/var/www/rashi-crm/"
