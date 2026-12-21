@@ -29,16 +29,3 @@ body:has(.portal){padding:0;background:#fff8f8}
 
 
 
-/* The supplied vector lettering is cropped per control, so focus, form errors
-   and password visibility still use native layout. */
-@media (min-width:851px) and (forced-colors:none){
- .signin .lettering{display:block;margin:auto;height:20px;color:transparent;white-space:nowrap;overflow:hidden;background-image:url('./portal-type.svg');background-size:510px 322px;background-repeat:no-repeat}
- .signin .tab0{width:110px;background-position:-75px -15px}
- .signin .tab1{width:110px;background-position:-325px -15px}
- .signin .username{width:220px;margin:0;background-position:0 -74px}
- .signin .pass{width:90px;background-position:0 -152px}
- .signin .forgot{width:115px;background-position:-395px -152px}
- .signin .keep{width:228px;background-position:-25px -234px}
- .signin .enter{width:210px;background-position:-150px -288px}
- .signin .enter span{display:none}
-}

@@ -1,7 +1,8 @@
 import React,{useState,useEffect} from 'react'
-import brand from './brand.svg'
+import brand from './brand.webp'
 
-import address from './address.svg'
+import rangoli from './rangoli.svg'
+import address from './address.webp'
 
 import {roles} from './roles'
 import './portal.css'
@@ -26,8 +27,8 @@ export function Portal({data,open,run}){
  <div className="rf-intro"><h2 style={{font:"bold clamp(32px,3vw,48px)/1.14 'Playfair Display',Georgia",color:'white'}}>Rashi Fashion<br/><em style={{color:'#e2b857'}}>Store Operations</em></h2>
  <p className="mt-6 text-base text-white">Daily reporting, customer requirements and shop floor assignments across your showrooms.</p>
  <div className="mt-10 flex gap-3 flex-wrap">{Object.values(roles).map(r=><span className="rounded-full border border-accent/60 text-white px-4 py-1.5" key={r}>{r}</span>)}</div>
- <img src="/rangoli.svg" alt="" className="mt-8 w-48 opacity-50"/></div>
- <img className="rf-address" src={address} alt="Headquarters · Vidarbha Wholesale House, Nagpur"/></aside>
+ <img src={rangoli} alt="" className="mt-8 w-48 opacity-50"/></div>
+ <img className="rf-address" loading="lazy" src={address} alt="Headquarters · Vidarbha Wholesale House, Nagpur"/></aside>
  <section><div className="access">
  <small className="font-semibold tracking-widest text-secondary">RASHI FASHION GROUP</small>
  <h1 className="font-headline text-display-lg-mobile mt-2 text-primary">Staff sign in</h1>
