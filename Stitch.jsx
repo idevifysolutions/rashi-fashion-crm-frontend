@@ -160,7 +160,7 @@ return (  <main id="view-overview" className="relative z-10 max-w-7xl mx-auto px
       <button className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-on-primary font-label text-label-lg" onClick={sheet}><span aria-hidden="true" className="material-symbols-outlined text-[18px]">table_chart</span>Daily sheet</button>
       <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-surface-card border border-accent/50 shadow-sm self-start sm:self-auto">
         <span className="material-symbols-outlined text-[18px] text-secondary" aria-hidden="true">calendar_today</span>
-        <button aria-label="Today’s summary" title="GP &amp; Sales" onClick={gp} className="font-label text-label-lg text-primary tabular-nums hover:underline">{format(data.today)}</button></div>
+        <button aria-label="Open daily sheet" title="GP &amp; Sales" onClick={gp} className="font-label text-label-lg text-primary tabular-nums hover:underline">{format(data.today)}</button></div>
       </div>
     </div>
 
@@ -308,34 +308,6 @@ return (  <main id="view-overview" className="relative z-10 max-w-7xl mx-auto px
       </div>
 
 
-      <div role="button" tabIndex={0} aria-label="View Online reports" onClick={()=>show('Online','')} onKeyDown={e=>{if(e.target===e.currentTarget&&['Enter',' '].includes(e.key)){e.preventDefault();show('Online','')}}} data-branch="sitara" className="branch-card cursor-pointer text-left group relative overflow-hidden flex flex-col justify-between bg-surface-card border border-accent/50 ring-1 ring-inset ring-accent/25 rounded-lg p-7 shadow-md hover:border-secondary hover:-translate-y-0.5 hover:shadow-xl transition-all duration-state-change">
-        <div className="pointer-events-none absolute top-0 right-0 w-24 h-24 opacity-30" aria-hidden="true"><svg viewBox="0 0 80 80" className="w-full h-full transform scale-x-[-1]"><use href="#corner-rangoli"></use></svg></div>
-        <div className="pointer-events-none absolute bottom-0 left-0 w-20 h-20 opacity-20" aria-hidden="true"><svg viewBox="0 0 80 80" className="w-full h-full transform scale-y-[-1]"><use href="#corner-rangoli"></use></svg></div>
-        <header className="w-full flex items-start justify-between gap-4 pb-5 border-b border-outline">
-          <div className="flex items-start gap-4">
-            <div className="w-12 h-12 rounded-md bg-gradient-to-br from-primary to-secondary text-on-primary border-2 border-accent/70 flex items-center justify-center font-headline font-bold text-title-lg shrink-0 shadow-sm">SI</div>
-            <div>
-              <h2 className="font-headline text-headline-md text-primary">Online (Sitara)</h2>
-              <p className="font-body text-body-sm text-secondary mt-0.5">Digital Couture Boutique</p>
-              <div className="flex flex-wrap items-center gap-2 mt-2">
-                <button type="button" aria-label="Sitara" className="inline-flex items-center gap-1.5 text-body-sm text-on-surface-muted hover:underline" onClick={e=>{e.stopPropagation();show('Online','Sitara')}}><UnitPhoto data={data} branch="Online" unit="Sitara" fallback={<span className="w-5 h-5 rounded-full bg-secondary text-on-secondary text-label-sm font-bold inline-flex items-center justify-center">S</span>}/>Sitara</button>
-                <ExtraUnits data={data} branch="Online" units={data.branches.Online.slice(1)} show={show} open={open}/>
-              </div>
-            </div>
-          </div>
-          <span className="px-3 py-1 rounded-full bg-surface-ivory-tint border border-outline group-hover:bg-primary group-hover:text-on-primary group-hover:border-accent font-label text-label-md text-secondary inline-flex items-center gap-1 shrink-0 transition-colors">View Reports <span className="material-symbols-outlined text-[15px]">arrow_forward</span></span>
-        </header>
-        <div className="w-full pt-5 flex flex-col gap-5">
-          <div className="grid grid-cols-2 gap-4 items-end">
-            <div><span className="text-body-sm text-on-surface-muted block mb-1">Today&#39;s Sales</span><span className="font-metric text-metric-lg text-primary tabular-nums">{money(totals.Online.sales)}</span></div>
-            <div><span className="text-body-sm text-on-surface-muted block mb-1">Gross Profit</span><span className="font-metric text-metric-md text-secondary tabular-nums">{totals.Online.profit}</span></div>
-          </div>
-          <div>
-            <div className="flex justify-between text-body-sm mb-1.5"><span className="text-on-surface-muted">Share of total sales</span><span className="font-label text-label-md text-primary tabular-nums">{totals.Online.share}</span></div>
-            <div className="w-full h-2.5 rounded-full bg-surface-ivory-tint overflow-hidden border border-outline/80"><div className="h-full rounded-full bg-gradient-to-r from-primary via-secondary to-accent" style={{width:totals.Online.width}}></div></div>
-          </div>
-        </div>
-      </div>
 {Object.entries(data.branches).filter(([name])=>!['Nagpur','Seoni','Chhindwara','Online'].includes(name)).map(([name,list])=>(      <div role="button" tabIndex={0} key={name} aria-label={'View '+name+' reports'} onClick={()=>show(name,'')} onKeyDown={e=>{if(e.target===e.currentTarget&&['Enter',' '].includes(e.key)){e.preventDefault();show(name,'')}}} data-branch={name} className="branch-card cursor-pointer text-left group relative overflow-hidden flex flex-col justify-between bg-surface-card border border-accent/50 ring-1 ring-inset ring-accent/25 rounded-lg p-7 shadow-md hover:border-secondary hover:-translate-y-0.5 hover:shadow-xl transition-all duration-state-change">
         <div className="pointer-events-none absolute top-0 right-0 w-24 h-24 opacity-30" aria-hidden="true"><svg viewBox="0 0 80 80" className="w-full h-full transform scale-x-[-1]"><use href="#corner-rangoli"></use></svg></div>
         <div className="pointer-events-none absolute bottom-0 left-0 w-20 h-20 opacity-20" aria-hidden="true"><svg viewBox="0 0 80 80" className="w-full h-full transform scale-y-[-1]"><use href="#corner-rangoli"></use></svg></div>
@@ -384,7 +356,7 @@ export function Reports({data,initial,go,open}){
  }
 
  const offset=n=>new Date(Date.parse(data.today)-86400000*n).toISOString().slice(0,10)
- const label=branch?branch==='Online'?'Online (Sitara)':branch+' Branch':'All branches'
+ const label=branch?branch+' Branch':'All branches'
  function range(d){setPreset('');setF(d);setT(d);setCustom(false)}
  function pick(v){setU(v);search('');window.scrollTo(0,0)}
  function detail(r){setB(r.branch);pick(r.unit)}

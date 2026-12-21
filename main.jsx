@@ -44,27 +44,11 @@ const showrooms=['Gurudev','R Studio','Chhindwara','Rashi Nagpur','Seoni']
 function showroom(branch,unit){
  return branch==='Nagpur'?(unit==='Rashi Fashion'?'Rashi Nagpur':unit):branch
 }
-function GPReport({data}){
+function BranchNotes({data}){
  const [date,choose]=useState(data.today)
-
  const rows=data.reports.filter(r=>r.day===date)
- const group=name=>rows.filter(r=>showroom(r.branch,r.unit)===name)
- const metrics=items=>items.length?[pct(sum(items,'gp'),sum(items,'sales')),money(sum(items,'gp')),money(sum(items,'sales'))]:['—','—','—']
- const physical=rows.filter(r=>r.branch!=='Online')
- const summary=[...new Set([...showrooms,...Object.entries(data.branches).filter(([b])=>b!=='Online').flatMap(([b,units])=>units.map(u=>showroom(b,u)))])].map(name=>{
-  const expected=Object.entries(data.branches).flatMap(([b,units])=>units.filter(u=>showroom(b,u)===name)).length
-  const items=group(name)
-  return [name,items.length+' / '+expected,...metrics(items)]
- })
  return <div className="workspace relative"><main>
- <h2>Daily showroom summary</h2>
- <div className="gpHighlights">
  <Field name="date" label="Report date" type="date" max={data.today} value={date} onChange={e=>choose(e.target.value)}/>
- {['Gross margin','Gross profit','Showroom sales'].map((label,i)=><div key={label}><small>{label}</small><strong>{metrics(physical)[i]}</strong></div>)}
- </div>
- <Table headers={['Showroom','Reports','GP %','GP amount','Sales amount']} rows={summary} total={['All branch total amount',physical.length+' / '+Object.entries(data.branches).reduce((n,[b,u])=>b==='Online'?n:n+u.length,0),...metrics(physical)]}/>
- <p>Totals include submitted showroom reports only. Online sales are separate. GP % uses total gross profit divided by total sales.</p>
- {group('Online').length>0&&<Table headers={['Channel','GP %','GP amount','Sales amount']} rows={[['Online',...metrics(group('Online'))]]}/>}
  <h2>Branch Daily Report</h2>
  <Table headers={['Branch','Unit','Entry by','Bills','Return customers','Customer visits','Reason for return','Good things at branch','Bad things at branch']} rows={rows.map(r=>[showroom(r.branch,r.unit),r.unit,r.author,...['bills','returns','customers','returnReason','good','bad'].map(k=>r[k]===0?0:r[k]||'—')])}/>
  </main></div>
@@ -393,6 +377,13 @@ function App(){
   if(n!==revision.current)return
   const key=next.u?.id||''
   if(force||key!==last.current){cursors.current=[];lookup.current='';close();setPage(next.u?.role==='superadmin'?'overview':'floor');filter(['','']);last.current=key}
+  // Older API instances can still return the retired branch during rollout.
+  if(next.u?.role==='superadmin'&&next.branches.Online){
+   const {Online,...active}=next.branches
+   next.branches=active
+   next.reports=next.reports.filter(r=>r.branch!=='Online')
+   next.people=next.people.filter(r=>r.branch!=='Online')
+  }
   setData(next);fail('')
  }
  const refresh=()=>sync().catch(e=>fail(e.message))
@@ -444,9 +435,9 @@ function App(){
  {role!=='superadmin'&&page==='requirements'&&<><Title name="Customer requirements" sub={user.unit||user.branch}><Button style="primary" click={()=>open('intake')}>+ Customer intake</Button></Title><Requirements data={data}/></>}
  {role==='admin'&&page==='feedback'&&<Feedback rows={data.visits} open={open}/>}
 </main></div>} {role==='superadmin'&&page==='overview'&&<>
- <Overview sheet={()=>document.querySelector('.gpLedger').scrollIntoView()} open={open} gp={()=>document.querySelector('.gpHighlights').scrollIntoView()} data={data} show={(b,u)=>{go('reports');filter([b,u])}}/>
+ <Overview sheet={()=>document.querySelector('.gpLedger').scrollIntoView()} open={open} gp={()=>document.querySelector('.gpLedger').scrollIntoView()} data={data} show={(b,u)=>{go('reports');filter([b,u])}}/>
  <DailySheet data={data} showroom={showroom} showrooms={showrooms} back={()=>window.scrollTo(0,0)} direct/>
- <GPReport data={data}/></>}
+ <BranchNotes data={data}/></>}
  {role==='superadmin'&&page==='profile'&&<section className="superProfile">
  <h1>Superadmin profile</h1><p>{user.name} · {user.login}</p>
  <div><span>Registered mobile<strong>{user.phone||'Not configured'}</strong></span><Button click={()=>open('changePhone')}>Change mobile</Button></div>

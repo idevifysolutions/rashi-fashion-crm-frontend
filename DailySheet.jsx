@@ -50,7 +50,7 @@ export function DailySheet({data,showroom,showrooms,back,direct=false}){
  return <div className="gpLedger">
  <style>{'@page {size: A3 landscape; margin: 10mm}'}</style>
  <div className="ledgerTools"><h1>Daily GP &amp; Sales</h1><button onClick={back}>{direct?'Back to branches':'Back to GP & Sales'}</button></div>
- <p>One row per report date · Amounts in ₹ · Latest submission in IST · Online excluded</p>
+ <p>One row per report date · Amounts in ₹ · Latest submission in IST</p>
  <div className="ledgerTools noPrint">
  <label>From<input type="date" value={from} max={to||data.today} onChange={e=>start(e.target.value)}/></label>
  <label>To<input type="date" value={to} min={from} max={data.today} onChange={e=>end(e.target.value)}/></label>
