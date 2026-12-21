@@ -12,9 +12,11 @@
     "@fontsource/playfair-display": "^5.3.1",
     "@tailwindcss/container-queries": "^0.1.1",
     "@tailwindcss/forms": "^0.5.11",
+    "@vitejs/plugin-react": "^4.7.0",
     "material-symbols": "^0.51.0",
     "react": "^19",
     "react-dom": "^19",
+    "react-router-dom": "^7.18.8",
     "tailwindcss": "^3.4.17",
     "vite": "^6"
   },

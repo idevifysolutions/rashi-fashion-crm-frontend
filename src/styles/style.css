@@ -7,7 +7,7 @@
   font-style: normal;
   font-weight: 100 700;
   font-display: block;
-  src: url("./crm-icons.woff2") format("woff2");
+  src: url("../assets/crm-icons.woff2") format("woff2");
 }
 .material-symbols-outlined {
   font-family: "Material Symbols Outlined";
@@ -102,7 +102,7 @@ main{margin:0 auto;padding:32px 0;max-width:1216px}
 dialog{margin:auto}
 button,input,select,textarea{font-family:Inter, sans-serif}
 article,dialog{position:relative;border:1px solid #DFC9D4}
-article:before,dialog:before{content:"";position:absolute;background:url(/rangoli.svg) center/contain no-repeat;pointer-events:none;width:180px;height:180px;opacity:.16;right:-70px;top:-70px}
+article:before,dialog:before{content:"";position:absolute;background:url(../assets/rangoli.svg) center/contain no-repeat;pointer-events:none;width:180px;height:180px;opacity:.16;right:-70px;top:-70px}
 h1,h2,h3{font-weight:700}
 .auth{margin:8vh auto}
 nav{background:#ffffffba;border:1px solid #DFC9D4;width:fit-content;border-radius:26px;padding:7px;backdrop-filter:blur(12px)}
@@ -148,7 +148,7 @@ body{overflow-x:clip}#app{overflow-x:clip}.workspace .sheet{max-width:100%;overf
  .workspace .grid,.workspace .stats{grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:0s!important;animation-duration:0s!important}}
-.workspace .deskHero{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;border:1px solid #d7af68;border-radius:20px;padding:24px 30px;color:#fffaf1;background:linear-gradient(110deg,#300a22 5%,#541638e8),url('./rangoli.svg') right center/300px no-repeat;box-shadow:0 6px 20px #48152915}
+.workspace .deskHero{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;border:1px solid #d7af68;border-radius:20px;padding:24px 30px;color:#fffaf1;background:linear-gradient(110deg,#300a22 5%,#541638e8),url('../assets/rangoli.svg') right center/300px no-repeat;box-shadow:0 6px 20px #48152915}
 .workspace .deskHero small{color:#f3d391;letter-spacing:.12em;text-transform:uppercase}
 .workspace .deskHero .gold{background:#f0c971;color:#360e27;border-radius:12px}
 .workspace .roster{margin:14px 0;padding:0 18px;background:#fffcf6;border:1px solid #e8d9bf;border-radius:14px}
@@ -201,7 +201,7 @@ body{overflow-x:clip}#app{overflow-x:clip}.workspace .sheet{max-width:100%;overf
 }
 .staffUI dialog{padding:0 26px 22px;scroll-padding:88px 0;overscroll-behavior:contain}
 .staffUI dialog.large{width:min(94vw,810px)}
-.staffUI dialog>.row:first-child{position:sticky;top:0;z-index:3;flex-wrap:nowrap;margin:0 -26px 20px;padding:18px 26px;color:#fff8e8;background:linear-gradient(95deg,#30091f,#591636ed),url('./rangoli.svg') right center/210px no-repeat;border-bottom:3px double #e6be66}
+.staffUI dialog>.row:first-child{position:sticky;top:0;z-index:3;flex-wrap:nowrap;margin:0 -26px 20px;padding:18px 26px;color:#fff8e8;background:linear-gradient(95deg,#30091f,#591636ed),url('../assets/rangoli.svg') right center/210px no-repeat;border-bottom:3px double #e6be66}
 .staffUI dialog>.row:first-child h2{min-width:0;font-size:24px}
 .staffUI dialog>.row:first-child button{background:#ffffff12;color:#ffe7ab;border:1px solid #efd29877;border-radius:50%;width:38px;height:38px;display:grid;place-items:center;padding:0;font-size:22px;flex:none}
 .staffUI dialog form,.staffUI .dailySheet form{margin:0;gap:16px 20px;align-items:end}

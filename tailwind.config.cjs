@@ -1,4 +1,4 @@
-    module.exports = {content:{relative:true,files:['./*.jsx','./index.html','./stitch/code.html']},plugins:[require('@tailwindcss/forms'),require('@tailwindcss/container-queries')],
+    module.exports = {content:{relative:true,files:['./src/**/*.{js,jsx}','./index.html']},plugins:[require('@tailwindcss/forms'),require('@tailwindcss/container-queries')],
       theme: {
         extend: {
           colors: {
