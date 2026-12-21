@@ -119,11 +119,7 @@ export function Shell({user,go,open,exit}){
       </div>
 
       <div hidden={!user} className="flex items-center gap-3">
-        {user?.role==='superadmin'&&<button aria-label="Manage Admins" onClick={()=>open('mmg')} id="openMmgBtn" type="button" className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md bg-accent text-on-accent font-semibold shadow-sm hover:brightness-95 active:scale-[0.99] transition-all duration-state-change">
-          <span className="material-symbols-outlined text-[18px]" aria-hidden="true">group</span>
-          <span data-design-text-token="label-lg" className="font-label text-label-lg">Manage Admins</span>
-        </button>}
-
+        {user.role==='admin'&&<strong className="branchBadge">{user.branch} Branch</strong>}
         <div className="relative">
           <button id="profileMenuBtn" onClick={()=>toggle(!menu)} type="button" aria-expanded={menu} className="flex items-center gap-2.5 pl-1.5 pr-3 py-1 rounded-full bg-secondary/80 border border-accent/40 hover:border-accent transition-colors">
             <div className="w-8 h-8 rounded-full bg-accent text-on-accent flex items-center justify-center font-label text-label-md font-bold">{user?.name.slice(0,2).toUpperCase()}</div>
@@ -164,7 +160,7 @@ return (  <main id="view-overview" className="relative z-10 max-w-7xl mx-auto px
       <button className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-on-primary font-label text-label-lg" onClick={sheet}><span aria-hidden="true" className="material-symbols-outlined text-[18px]">table_chart</span>Daily sheet</button>
       <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-surface-card border border-accent/50 shadow-sm self-start sm:self-auto">
         <span className="material-symbols-outlined text-[18px] text-secondary" aria-hidden="true">calendar_today</span>
-        <button aria-label="Open today’s summary" title="GP &amp; Sales" onClick={gp} className="font-label text-label-lg text-primary tabular-nums hover:underline">{format(data.today)}</button></div>
+        <button aria-label="Today’s summary" title="GP &amp; Sales" onClick={gp} className="font-label text-label-lg text-primary tabular-nums hover:underline">{format(data.today)}</button></div>
       </div>
     </div>
 
@@ -439,7 +435,7 @@ export function Reports({data,initial,go,open}){
  {custom&&<div className="flex flex-wrap gap-2 text-body-sm"><label>From <input type="date" value={from} max={to||data.today} onChange={e=>{setPreset('');setF(e.target.value)}}/></label><label>To <input type="date" value={to} min={from} max={data.today} onChange={e=>{setPreset('');setT(e.target.value)}}/></label></div>}
      {from&&to&&from>to&&<p role="alert" className="text-error">Start date must be on or before end date.</p>}
  <nav aria-label="Branch Unit Navigation">
- <select className="mb-2 mr-3 rounded-full text-body-sm border-outline" aria-label="Filter by branch" value={branch} onChange={e=>{setB(e.target.value);pick('')}}><option value="">All branches</option>{Object.keys(data.branches).map(b=><option key={b}>{b}</option>)}</select>
+ <select className="mb-2 mr-3 rounded-full text-body-sm border-outline" aria-label="Filter by branch" value={branch} onChange={e=>{setB(e.target.value);pick('');if(!e.target.value)range('')}}><option value="">All branches</option>{Object.keys(data.branches).map(b=><option key={b}>{b}</option>)}</select>
       <div role="tablist" className="inline-flex flex-wrap items-center gap-2 p-2 rounded-full bg-surface-card/75 backdrop-blur-md border border-outline shadow-sm">
         {true&&<button type="button" onClick={()=>pick('')} aria-pressed={unit===""}  className="unit-pill inline-flex items-center gap-2 px-4 py-2 rounded-full font-label text-label-lg transition-all">
           <span className="material-symbols-outlined text-[18px] text-accent">dashboard</span>
@@ -465,7 +461,7 @@ export function Reports({data,initial,go,open}){
       </div>
     </nav>
  {branch&&<div className="text-body-sm text-on-surface-muted">{'Pending today · '+(units.filter(x=>(!unit||unit===x)&&!data.reports.some(r=>r.branch===branch&&r.unit===x&&r.day===data.today)).join(' / ')||'None')}</div>}
- {branch&&unit&&<div className="flex items-center gap-4"><UnitPhoto data={data} branch={branch} unit={unit} size={56}/><button type="button" className="font-label text-primary rounded-full border border-accent px-4 py-2 bg-surface-card" onClick={()=>open('photo',{branch,unit})}>Edit unit photo</button></div>}
+
  {unit?    <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 items-stretch">
       <article className="relative overflow-hidden bg-surface-card border border-outline rounded-lg p-6 shadow-sm">
         <div className="pointer-events-none absolute -top-10 -right-10 w-28 h-28 opacity-20"><svg viewBox="0 0 400 400" className="w-full h-full"><use href="#rangoli-mandala"></use></svg></div>
@@ -547,7 +543,7 @@ export function Reports({data,initial,go,open}){
 export function TeamModal({close,children}){
  const ref=React.useRef()
  React.useEffect(()=>{ref.current.showModal()},[])
- return <dialog ref={ref} onCancel={close} aria-labelledby="mmg-title" className="m-auto bg-surface border border-accent rounded-xl shadow-2xl max-w-3xl w-[95%] p-6 sm:p-8 backdrop:bg-primary/70 backdrop:backdrop-blur-sm overflow-x-hidden">
+ return <dialog ref={ref} onCancel={close} aria-labelledby="mmg-title" className="m-auto bg-surface border border-accent rounded-xl shadow-2xl max-w-5xl w-[95%] p-6 sm:p-8 backdrop:bg-primary/70 backdrop:backdrop-blur-sm overflow-x-hidden">
        <div className="pointer-events-none absolute -top-16 -left-16 w-44 h-44 opacity-20" aria-hidden="true"><svg viewBox="0 0 400 400" className="w-full h-full"><use href="#rangoli-mandala"></use></svg></div>
       <div className="pointer-events-none absolute -bottom-16 -right-16 w-44 h-44 opacity-20" aria-hidden="true"><svg viewBox="0 0 400 400" className="w-full h-full"><use href="#rangoli-mandala"></use></svg></div>
 

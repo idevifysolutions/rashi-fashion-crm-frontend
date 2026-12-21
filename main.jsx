@@ -37,17 +37,16 @@ function Form({submit,label,children}){
 function Modal({title,close,children,wide}){
  const ref=useRef()
  useEffect(()=>{ref.current.showModal()},[])
- return <dialog ref={ref} onCancel={close} className={wide?'large':''}><div className="row"><h2>{title}</h2><Button click={close}>×</Button></div>{children}</dialog>
+ return <dialog ref={ref} onCancel={close} className={wide?'large entryForm':''}><div className="row"><h2>{title}</h2><Button click={close}>×</Button></div>{children}</dialog>
 }
 const newPassword=<Field name="password" type="password" label="New password · exactly 9 characters" minLength={9} maxLength={9}/>
 const showrooms=['Gurudev','R Studio','Chhindwara','Rashi Nagpur','Seoni']
 function showroom(branch,unit){
  return branch==='Nagpur'?(unit==='Rashi Fashion'?'Rashi Nagpur':unit):branch
 }
-function GPReport({data,go}){
- const [sheet,setSheet]=useState(false)
+function GPReport({data}){
  const [date,choose]=useState(data.today)
- if(sheet)return <DailySheet {...{data,showroom,showrooms}} back={()=>setSheet(false)}/>
+
  const rows=data.reports.filter(r=>r.day===date)
  const group=name=>rows.filter(r=>showroom(r.branch,r.unit)===name)
  const metrics=items=>items.length?[pct(sum(items,'gp'),sum(items,'sales')),money(sum(items,'gp')),money(sum(items,'sales'))]:['—','—','—']
@@ -58,7 +57,7 @@ function GPReport({data,go}){
   return [name,items.length+' / '+expected,...metrics(items)]
  })
  return <div className="workspace relative"><main>
- <Title name="GP &amp; Sales" sub="Gross profit and sales from submitted daily reports"><Button style="primary" click={()=>setSheet(true)}>Daily sheet</Button><Button click={()=>go('overview')}>Back to branches</Button></Title>
+ <h2>Daily showroom summary</h2>
  <div className="gpHighlights">
  <Field name="date" label="Report date" type="date" max={data.today} value={date} onChange={e=>choose(e.target.value)}/>
  {['Gross margin','Gross profit','Showroom sales'].map((label,i)=><div key={label}><small>{label}</small><strong>{metrics(physical)[i]}</strong></div>)}
@@ -284,7 +283,7 @@ function Directory({data,open,run,owner=false,browse}){
  const [add,set]=useState(data.people.length===0&&owner&&!data.lookup&&!data.after)
  return <>{owner?<nav><Button style={add?'active':''} click={()=>set(true)}>+ Add Admin</Button><Button style={add?'':'active'} click={()=>set(false)}>Remove / Manage</Button></nav>:<Title name="Unit Endusers" sub="One unit per account"><Button style="primary" click={()=>open('add')}>+ Add Enduser</Button></Title>}
  {!add&&<PeoplePages data={data} browse={browse}/>}
- {add?<AccountForm owner data={data} person={{}} run={run}/>:<Table headers={['Name',owner?'Branch':'Unit','Phone','Username','Actions']} rows={data.people.map(p=>[p.name,owner?p.branch:p.unit,p.phone,p.login,<div className="actions"><Button click={()=>open('edit',p)}>Edit</Button><Button click={()=>open('otp',p)}>Reset OTP</Button><Button style="danger" click={()=>open('remove',p)}>Remove</Button></div>])}/>}</>
+ {add?<AccountForm owner data={data} person={{}} run={run}/>:<Table headers={['Name',owner?'Branch':'Unit','Phone','Username','Actions']} rows={data.people.map(p=>[p.name,owner?<strong className="branchTag">{p.branch}</strong>:p.unit,p.phone,p.login,<div className={owner?"adminActions":"actions"}><Button click={()=>open('edit',p)}>Edit</Button><Button click={()=>open('otp',p)}>Reset OTP</Button><Button style="danger" click={()=>open('remove',p)}>Remove</Button></div>])}/>}</>
 }
 function PhotoField({current=''}){
  const [photo,update]=useState(current),[error,fail]=useState('')
@@ -310,12 +309,10 @@ function Popup({box,close,open,data,run}){
  const {type:t,item:v}=box
  const [left,set]=useState(false)
  const owner=data.u?.role==='superadmin'
- const titles={branch:'New branch',unit:'New unit',photo:'Unit photo',profile:'Superadmin profile',changePhone:'Change registered mobile',confirmPhone:'Verify mobile',sale:'Record sale',release:'Complete service',salesperson:v.id?'Edit salesperson':'New salesperson',availability:'Availability',removeSalesperson:'Remove salesperson',updated:'Password updated',mmg:'Manage Admins',edit:'Edit '+v.name,add:'Add Enduser',remove:'Remove '+v.name+'?',credentials:'Credentials ready',otp:'Password reset',reset:'Verify registered phone',password:'Change password',intake:'Customer Visit data',requirement:'Edit requirement',finish:'Customer feedback · '+v.name}
- return <Modal title={titles[t]} close={close} wide={['mmg','intake','requirement'].includes(t)}>
+ const titles={branch:'New branch',unit:'New unit',profile:'Superadmin profile',changePhone:'Change registered mobile',confirmPhone:'Verify mobile',sale:'Record sale',release:'Complete service',salesperson:v.id?'Edit salesperson':'New salesperson',availability:'Availability',removeSalesperson:'Remove salesperson',updated:'Password updated',mmg:'Manage Admins',edit:'Edit '+v.name,add:'Add Enduser',remove:'Remove '+v.name+'?',credentials:'Credentials ready',otp:'Password reset',reset:'Verify registered phone',password:'Change password',intake:'Customer Visit data',requirement:'Edit requirement',finish:'Customer feedback · '+v.name}
+ return <Modal title={titles[t]} close={close} wide={['mmg','salesperson','intake','requirement'].includes(t)}>
  {t==='branch'&&<Form label="Create branch" submit={values=>run(t,values)}><Field label="Branch name" name="branch" maxLength={60}/><Field label="First unit" name="unit" maxLength={60}/><PhotoField/></Form>}
  {t==='unit'&&<Form label="Create unit" submit={values=>run(t,{...values,branch:v.branch})}><p>{v.branch}</p><Field label="Unit name" name="unit" maxLength={60}/><PhotoField/></Form>}
- {t==='photo'&&<Form label="Save photo" submit={fields=>run(t,{...fields,branch:v.branch,unit:v.unit})}>
- <p>{v.branch} · {v.unit}</p><PhotoField current={data.photos?.[JSON.stringify([v.branch,v.unit])]}/></Form>}
  {t==='profile'&&<><p>{data.u.name} · {data.u.login}</p><p>Registered mobile · {data.u.phone}</p><div className="actions"><Button click={()=>open('changePhone')}>Change mobile</Button><Button click={()=>open('password')}>Change password</Button></div></>}
  {t==='changePhone'&&<Form label="Verify new mobile" submit={fields=>run(t,fields)}><Field type="password" name="current" label="Current password"/><Phone/><p>We’ll send a code to this new number.</p></Form>}
  {t==='confirmPhone'&&<Form label="Confirm and sign out" submit={fields=>run(t,fields)}><p>New mobile ending in {v.last}</p><Field label="Verification code" name="code" pattern="[0-9]{6}" maxLength={6}/></Form>}
@@ -434,8 +431,8 @@ function App(){
  const props={data,run,open,go,refresh,browse}
  return <>{user&&<Shell user={user} go={go} open={open} exit={exit}/>}
  {role==='superadmin'&&<nav className="superTabs" aria-label="Superadmin navigation">
- {[['overview','dashboard','Dashboard'],['reports','history','Report History'],['gp','monitoring','GP & Sales'],['profile','account_circle','Profile']].map(([key,icon,label])=>
- <button key={key} type="button" aria-current={(page==='sheet'?'gp':page)===key?'page':undefined} onClick={()=>go(key)}><span className="material-symbols-outlined" aria-hidden="true">{icon}</span>{label}</button>)}
+ {[['overview','dashboard','Dashboard'],['reports','history','Report History'],['mmg','group','Manage Admins'],['profile','account_circle','Profile']].map(([key,icon,label])=>
+ <button key={key} type="button" id={key==='mmg'?'openMmgBtn':undefined} aria-current={(box?.type==='mmg'?'mmg':page)===key?'page':undefined} onClick={()=>go(key)}><span className="material-symbols-outlined" aria-hidden="true">{icon}</span>{label}</button>)}
  </nav>}
  {error&&<div className="relative z-20 mx-auto mt-6 max-w-xl p-4 rounded-lg bg-warning-container text-primary" role="alert">{error} <Button click={refresh}>Retry</Button></div>}
  {!data?(error?null:<main className="text-center p-6">Connecting…</main>):!user?<Portal {...props}/>:<>{role!=='superadmin'&&<div className="workspace relative staffUI"><main>
@@ -446,14 +443,15 @@ function App(){
  {role!=='superadmin'&&page==='floor'&&<Floor {...props}/>}
  {role!=='superadmin'&&page==='requirements'&&<><Title name="Customer requirements" sub={user.unit||user.branch}><Button style="primary" click={()=>open('intake')}>+ Customer intake</Button></Title><Requirements data={data}/></>}
  {role==='admin'&&page==='feedback'&&<Feedback rows={data.visits} open={open}/>}
-</main></div>} {role==='superadmin'&&page==='overview'&&<Overview sheet={()=>go('sheet')} open={open} gp={()=>go('gp')} data={data} show={(b,u)=>{go('reports');filter([b,u])}}/>}
+</main></div>} {role==='superadmin'&&page==='overview'&&<>
+ <Overview sheet={()=>document.querySelector('.gpLedger').scrollIntoView()} open={open} gp={()=>document.querySelector('.gpHighlights').scrollIntoView()} data={data} show={(b,u)=>{go('reports');filter([b,u])}}/>
+ <DailySheet data={data} showroom={showroom} showrooms={showrooms} back={()=>window.scrollTo(0,0)} direct/>
+ <GPReport data={data}/></>}
  {role==='superadmin'&&page==='profile'&&<section className="superProfile">
  <h1>Superadmin profile</h1><p>{user.name} · {user.login}</p>
  <div><span>Registered mobile<strong>{user.phone||'Not configured'}</strong></span><Button click={()=>open('changePhone')}>Change mobile</Button></div>
  <div><span>Password<strong>•••••••••</strong></span><Button click={()=>open('password')}>Change password</Button></div>
  </section>}
- {role==='superadmin'&&page==='sheet'&&<DailySheet data={data} showroom={showroom} showrooms={showrooms} back={()=>go('overview')} direct/>}
- {role==='superadmin'&&page==='gp'&&<GPReport {...props}/>}
  {role==='superadmin'&&page==='reports'&&<Reports open={open} key={reportKey} data={data} initial={initial} go={go}/>}</>}
  {box?.type==='mmg'?<TeamModal {...props} close={close}><Directory owner {...props}/></TeamModal>:box&&<div className={user&&role!=='superadmin'?'workspace staffUI':'workspace'}><Popup key={box.type} {...props} box={box} close={close}/></div>}</>
 }

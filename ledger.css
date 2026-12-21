@@ -68,3 +68,40 @@
  .gpHighlights input{min-width:0;max-width:100%}
 }
 @media print{.gpLedger thead{position:static}.gpLedger thead tr:nth-child(2) th{width:auto}.ledgerScroll{border-radius:0}}
+.branchBadge,.branchTag{display:inline-block;background:#fff1cf;border:1px solid #dfb564;color:#511532;border-radius:22px;padding:6px 12px;font-size:14px;overflow-wrap:anywhere}
+.workspace .adminActions{display:flex;flex-wrap:nowrap;gap:6px;align-items:center;white-space:nowrap}
+.workspace .adminActions button{padding:8px 10px;white-space:nowrap;min-height:40px}
+.workspace dialog.entryForm{width:min(780px,95vw);max-width:95vw;max-height:92dvh;overflow:auto;padding:0 24px 20px;overscroll-behavior:contain}
+.workspace dialog.entryForm>.row{position:sticky;top:0;z-index:4;background:#fffaf4;padding:16px 0;border-bottom:1px solid #ead4bc}
+.workspace dialog.entryForm form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding-top:12px}
+.workspace dialog.entryForm form>:is(h3,fieldset,.actions,.error){grid-column:1/-1}
+.workspace dialog.entryForm form>*,.workspace dialog.entryForm label{min-width:0;margin:0}
+.workspace dialog.entryForm form :is(input:not([type=checkbox]),select){width:100%;min-width:0;min-height:44px;border:1px solid #d9bdc9;padding:10px;border-radius:10px;background:white}
+.workspace dialog.entryForm select{appearance:auto}
+.workspace dialog.entryForm form>.actions{display:flex;justify-content:flex-end;padding-top:12px;border-top:1px solid #ead4bc}
+.workspace dialog.entryForm fieldset>div{display:flex;flex-wrap:wrap;gap:10px}
+.gpLedger,.gpHighlights{scroll-margin-top:110px}
+@media(max-width:650px){
+.workspace dialog.entryForm{padding:0 14px 16px}
+.workspace dialog.entryForm form{grid-template-columns:minmax(0,1fr)}
+.workspace dialog.entryForm form>.actions button{width:100%}
+.workspace .adminActions button{padding:7px;font-size:12px}
+.workspace td:has(.adminActions){display:block;overflow:auto}
+.branchBadge{font-size:12px;padding:5px 8px}
+}
+@media print{body:has(.gpLedger) #view-overview,body:has(.gpLedger) .workspace{display:none!important}}
+.workspace dialog.entryForm>.row:first-child{background:#42102e;color:white;margin:0 -24px 16px;padding:14px 24px}
+.workspace dialog.entryForm::before,dialog[aria-labelledby=mmg-title]::before{display:none}
+dialog[aria-labelledby=mmg-title]{overflow-x:hidden}
+.workspace dialog.entryForm>.row:first-child h2{color:white}
+@media(max-width:650px){
+.workspace dialog.entryForm>.row:first-child{margin:0 -14px 12px;padding:12px 14px}
+#mmg-title{font-size:21px}
+dialog[aria-labelledby=mmg-title]{padding:14px}
+dialog[aria-labelledby=mmg-title] .sheet :is(table,tbody,tr,td){display:block;width:100%;min-width:0}
+dialog[aria-labelledby=mmg-title] .sheet thead{display:none}
+dialog[aria-labelledby=mmg-title] .sheet td{padding:5px 9px;border:none;white-space:normal;overflow-wrap:anywhere}
+dialog[aria-labelledby=mmg-title] .sheet tr{padding:10px 0;border-bottom:1px solid #ddc199}
+dialog[aria-labelledby=mmg-title] .sheet td:not(:last-child)::before{content:attr(data-label);display:inline-block;width:31%;font-weight:600}
+.workspace .adminActions button{flex:1;padding:8px 3px}
+}
