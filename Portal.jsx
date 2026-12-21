@@ -36,7 +36,7 @@ export function Portal({data,open,run}){
  <form onSubmit={submit}>
  <label>Username, email or mobile number<div className="control"><Icon>person</Icon><input required autoComplete="username" name="login" value={login} onChange={e=>identify(e.target.value)} placeholder="Email, mobile or username"/></div></label>
  <div><div className="passline"><label htmlFor="pass">Password</label>
- <button disabled={busy} type="button" onClick={()=>open('otp',{prefill:login})}><span className="lettering forgot">Forgot password?</span></button></div>
+ <button disabled={busy} type="button" onClick={()=>open('verifyKey',{prefill:login})}><span className="lettering forgot">Forgot password?</span></button></div>
  <div className="control"><Icon>lock</Icon><input required id="pass" name="password" type={visible?'text':'password'} placeholder="Enter password" autoComplete="current-password"/>
  <button type="button" className="reveal" aria-label={visible?'Hide password':'Show password'} onClick={()=>reveal(!visible)}><Icon>{visible?'visibility_off':'visibility'}</Icon></button></div></div>
  <div className="stay"><label><input type="checkbox" name="remember" defaultChecked/><span className="lettering keep">Keep session active on this device</span></label><span>{data.sms?'SMS OTP enabled':'Secure sign in'}</span></div>

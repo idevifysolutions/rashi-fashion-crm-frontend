@@ -127,7 +127,7 @@ export function Shell({user,go,open,exit}){
             <span className="material-symbols-outlined text-[18px] text-accent">expand_more</span>
           </button>
           <div id="profileDropdown" hidden={!menu} className="absolute right-0 mt-2 w-48 rounded-md bg-surface-card border border-outline shadow-lg py-1.5 z-50">
-{user.role==='admin'&&<button className="block px-4 py-2 text-primary text-body-sm" onClick={()=>{toggle(false);open('password')}}>Password</button>}<button aria-label="Logout" onClick={()=>{toggle(false);exit()}} type="button" id="logoutBtn" className="w-full flex items-center gap-2 px-4 py-2 text-body-sm text-error hover:bg-error-container/40 transition-colors text-left">
+{user.role!=='superadmin'&&<button className="block px-4 py-2 text-primary text-body-sm" onClick={()=>{toggle(false);open('password')}}>Password</button>}<button aria-label="Logout" onClick={()=>{toggle(false);exit()}} type="button" id="logoutBtn" className="w-full flex items-center gap-2 px-4 py-2 text-body-sm text-error hover:bg-error-container/40 transition-colors text-left">
               <span className="material-symbols-outlined text-[18px]">logout</span>
               <span className="font-label text-label-md">Logout</span>
             </button>

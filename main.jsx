@@ -267,7 +267,7 @@ function Directory({data,open,run,owner=false,browse}){
  const [add,set]=useState(data.people.length===0&&owner&&!data.lookup&&!data.after)
  return <>{owner?<nav><Button style={add?'active':''} click={()=>set(true)}>+ Add Admin</Button><Button style={add?'':'active'} click={()=>set(false)}>Remove / Manage</Button></nav>:<Title name="Unit Endusers" sub="One unit per account"><Button style="primary" click={()=>open('add')}>+ Add Enduser</Button></Title>}
  {!add&&<PeoplePages data={data} browse={browse}/>}
- {add?<AccountForm owner data={data} person={{}} run={run}/>:<Table headers={['Name',owner?'Branch':'Unit','Phone','Username','Actions']} rows={data.people.map(p=>[p.name,owner?<strong className="branchTag">{p.branch}</strong>:p.unit,p.phone,p.login,<div className={owner?"adminActions":"actions"}><Button click={()=>open('edit',p)}>Edit</Button><Button click={()=>open('otp',p)}>Reset OTP</Button><Button style="danger" click={()=>open('remove',p)}>Remove</Button></div>])}/>}</>
+ {add?<AccountForm owner data={data} person={{}} run={run}/>:<Table headers={['Name',owner?'Branch':'Unit','Phone','Username','Actions']} rows={data.people.map(p=>[p.name,owner?<strong className="branchTag">{p.branch}</strong>:p.unit,p.phone,p.login,<div className={owner?"adminActions":"actions"}><Button click={()=>open('edit',p)}>Edit</Button><Button click={()=>open('issueKey',p)}>Reset access</Button><Button style="danger" click={()=>open('remove',p)}>Remove</Button></div>])}/>}</>
 }
 function PhotoField({current=''}){
  const [photo,update]=useState(current),[error,fail]=useState('')
@@ -293,13 +293,12 @@ function Popup({box,close,open,data,run}){
  const {type:t,item:v}=box
  const [left,set]=useState(false)
  const owner=data.u?.role==='superadmin'
- const titles={branch:'New branch',unit:'New unit',profile:'Superadmin profile',changePhone:'Change registered mobile',confirmPhone:'Verify mobile',sale:'Record sale',release:'Complete service',salesperson:v.id?'Edit salesperson':'New salesperson',availability:'Availability',removeSalesperson:'Remove salesperson',updated:'Password updated',mmg:'Manage Admins',edit:'Edit '+v.name,add:'Add Enduser',remove:'Remove '+v.name+'?',credentials:'Credentials ready',otp:'Password reset',reset:'Verify registered phone',password:'Change password',intake:'Customer Visit data',requirement:'Edit requirement',finish:'Customer feedback · '+v.name}
+ const titles={branch:'New branch',unit:'New unit',profile:'Superadmin profile',changePhone:'Change registered mobile',sale:'Record sale',release:'Complete service',salesperson:v.id?'Edit salesperson':'New salesperson',availability:'Availability',removeSalesperson:'Remove salesperson',updated:'Password updated',mmg:'Manage Admins',edit:'Edit '+v.name,add:'Add Enduser',remove:'Remove '+v.name+'?',credentials:'Credentials ready',issueKey:'Reset access',issued:'Recovery key',verifyKey:'Forgot password',reset:'Choose a new password',password:'Change password',intake:'Customer Visit data',requirement:'Edit requirement',finish:'Customer feedback · '+v.name}
  return <Modal title={titles[t]} close={close} wide={['mmg','salesperson','intake','requirement'].includes(t)}>
  {t==='branch'&&<Form label="Create branch" submit={values=>run(t,values)}><Field label="Branch name" name="branch" maxLength={60}/><Field label="First unit" name="unit" maxLength={60}/><PhotoField/></Form>}
  {t==='unit'&&<Form label="Create unit" submit={values=>run(t,{...values,branch:v.branch})}><p>{v.branch}</p><Field label="Unit name" name="unit" maxLength={60}/><PhotoField/></Form>}
  {t==='profile'&&<><p>{data.u.name} · {data.u.login}</p><p>Registered mobile · {data.u.phone}</p><div className="actions"><Button click={()=>open('changePhone')}>Change mobile</Button><Button click={()=>open('password')}>Change password</Button></div></>}
- {t==='changePhone'&&<Form label="Verify new mobile" submit={fields=>run(t,fields)}><Field type="password" name="current" label="Current password"/><Phone/><p>We’ll send a code to this new number.</p></Form>}
- {t==='confirmPhone'&&<Form label="Confirm and sign out" submit={fields=>run(t,fields)}><p>New mobile ending in {v.last}</p><Field label="Verification code" name="code" pattern="[0-9]{6}" maxLength={6}/></Form>}
+ {t==='changePhone'&&<Form label="Save mobile and sign out" submit={fields=>run(t,fields)}><Field type="password" name="current" label="Current password"/><Phone/></Form>}
  {t==='salesperson'&&<Form label="Save salesperson" submit={fields=>run(t,{...fields,id:v.id})}>
  <Field label="Full name" name="name" value={v.name}/><Phone optional value={v.phone}/>
  <Select name="unit" label="Unit" list={data.branches[data.u.branch]} value={v.unit}/>
@@ -316,8 +315,10 @@ function Popup({box,close,open,data,run}){
  {t==='updated'&&<><p>Use your new password to sign in.</p><Button click={close}>Back to sign in</Button></>}
  {t==='credentials'&&<><p>Share privately. This password is shown only once.</p><small>Username</small><code>{v.login}</code><small>Password</small><code>{v.password}</code></>}
  {t==='password'&&<Form label="Save and sign out" submit={fields=>run(t,fields)}><Field label="Current password" name="current" type="password"/>{newPassword}</Form>}
- {t==='otp'&&<Form label="Send OTP to registered phone" submit={fields=>run(t,fields)}><Field name="login" label={v.login?'Username':'Email, mobile or username'} value={v.login||v.prefill} readOnly={!!v.login}/></Form>}
- {t==='reset'&&<Form label="Reset password" submit={fields=>run(t,fields)}><Field label="Username" name="login" value={v.login} readOnly/><p>Enter the code sent to the registered phone ending in {v.last}. It expires in 5 minutes.</p><Field autoComplete="one-time-code" inputMode="numeric" label="6-digit OTP" name="code" pattern="[0-9]{6}"/>{!data.u&&<>{newPassword}<Field name="confirm" type="password" label="Confirm new password" minLength={9} maxLength={9}/></>}</Form>}
+ {t==='issueKey'&&<Form label="Generate recovery key" submit={fields=>run(t,{...fields,id:v.id})}><p>Confirm the identity of {v.name} ({v.login}) before sharing a private recovery key.</p><Field type="password" name="current" label="Your current password"/></Form>}
+ {t==='issued'&&<><p>Share privately with {v.login}. Valid once for 15 minutes.</p><code style={{overflowWrap:'anywhere',userSelect:'all'}}>{v.key}</code></>}
+ {t==='verifyKey'&&<Form label="Verify ID" submit={fields=>run(t,fields)}><Field name="login" label="Username ID" value={v.prefill}/><p>Endusers can ask their Admin for a recovery key. Admins can ask the Superadmin. Superadmin recovery requires the private server console.</p><Field name="key" type="password" label="Recovery key" autoComplete="off"/></Form>}
+ {t==='reset'&&<Form label="Reset password" submit={fields=>run(t,{...fields,login:v.login,key:v.key})}><p>{v.login}</p>{newPassword}<Field name="confirm" type="password" label="Confirm new password" minLength={9} maxLength={9}/></Form>}
  {['intake','requirement'].includes(t)&&<Form label={v.id?'Save requirement':'Add to queue'} submit={fields=>run(t,{...fields,id:v.id})}>
  <h3 className="sectionTitle">Customer details</h3>
  <Field label="Customer name *" name="name" value={v.name}/><Field label="Mobile number *" name="phone" type="tel" pattern="[0-9]{10}" inputMode="numeric" maxLength={10} value={v.phone}/>
@@ -403,8 +404,8 @@ function App(){
  },[user?.id,box,data?.revision,error])
  async function run(a,v){
   const r=await request(a,v)
-  if(a==='changePhone')return open('confirmPhone',r)
-  if(a==='otp')return open('reset',{login:v.login,last:r.last})
+  if(a==='issueKey')return open('issued',r)
+  if(a==='verifyKey')return open('reset',v)
   try{await sync(false,undefined,a==='login'&&r.u?r:undefined)}catch{fail('Saved. Waiting for the connection to refresh your dashboard.')}
   if(a==="reset"&&!r.password)return open("updated")
   if(r.password)open('credentials',r)
